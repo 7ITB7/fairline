@@ -1,7 +1,7 @@
 {
   "name": "Fairline",
   "short_name": "Fairline",
-  "description": "Fair odds vs market price for short crypto prediction markets. Paper only.",
+  "description": "Practice trading for BTC and ETH 15-minute and hourly prediction contracts. Paper only.",
   "id": "/fairline/",
   "start_url": "./",
   "scope": "./",

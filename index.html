@@ -78,105 +78,90 @@ nav button{font-size:9.5px;min-width:0;white-space:nowrap}
 @media (max-width:370px){.tiles{grid-template-columns:repeat(2,1fr)}}
 #lwBox{position:relative;height:560px;margin-top:8px;border-radius:10px;overflow:hidden;background:#0a0d12}
 #lwBox canvas{background:none!important;border-radius:0!important}
+details>summary{cursor:pointer;min-height:36px;display:flex;align-items:center}details[open]>summary{margin-bottom:6px}
+.chk2{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;margin:3px 0}
 .lwleg{position:absolute;left:6px;top:4px;z-index:3;font:10.5px/1.45 var(--mono);color:var(--ink);background:rgba(10,13,18,.8);padding:3px 6px;border-radius:6px;pointer-events:none;max-width:85%}
 </style></head><body>
-<div class="banner" id="banner" hidden>Preview mode: live feeds may be blocked here. Everything works once it's on GitHub Pages.</div>
+<div class="banner" id="banner" hidden>Preview mode: live prices may be blocked here. Everything works once it's on GitHub Pages.</div>
 <header>
- <div class="hrow"><div><h1>FAIR<b>LINE</b></h1><div class="sub">Kalshi scalping desk · 15m · hourly · daily · paper only</div></div><span class="pill live" id="live">● LIVE</span></div>
+ <div class="hrow"><div><h1>FAIR<b>LINE</b></h1><div class="sub">BTC &amp; ETH · 15-minute &amp; hourly contracts · practice trading (paper only)</div></div><span class="pill live" id="live">● LIVE</span></div>
  <div class="strip" id="strip"></div>
 </header>
 <main>
 
-<!-- SIGNALS -->
-<section id="t-sig" hidden>
- <div class="kpis" style="margin-top:6px"><div class="kpi"><span>Paper bank</span><b id="kBank">$0</b></div><div class="kpi"><span>Today</span><b id="kDay">$0</b></div><div class="kpi"><span>Open</span><b id="kOpen">0</b></div></div>
- <div id="evid"></div>
- <div id="kalshiNote"></div>
- <div id="echoBox"></div>
- <div id="dfBox"></div>
- <div id="favBox"></div>
- <div class="filters" id="filt"></div>
- <div id="sumLine" class="muted" style="margin:6px 2px"></div>
- <div id="list"></div>
-</section>
-
-<!-- SCALP -->
+<!-- TRADE -->
 <section id="t-sc">
+ <div id="kalshiNote"></div>
  <div class="filters" id="scTf" style="margin-top:6px"></div>
  <select id="scSel" aria-label="Market"></select>
  <div id="scHead"></div>
  <div class="filters" id="scView"></div>
  <div class="filters" id="lwTog"></div>
  <div id="lwBox" hidden></div>
- <canvas id="scCv" aria-label="Scalp chart"></canvas>
+ <canvas id="scCv" aria-label="Price chart"></canvas>
  <div class="tiles" id="scInd"></div>
- <div id="scStrat"></div>
+ <details class="card lg"><summary><b>What do these boxes mean?</b></summary>
+  <b>Fair chance:</b> Fairline's estimate of the real chance YES (or UP) wins, from how far the coin is from the target price, how much time is left and how much the coin usually moves. "3¢ cheap" means the price is 3¢ below that estimate.<br>
+  <b>History check:</b> how often contracts at this exact price, with this much time left, actually won in past markets (Sep 24–Nov 23).<br>
+  <b>Contract vs coin:</b> how much the contract moved in the last minute beyond what the coin's own move explains. Big numbers usually mean a burst of buying or selling.<br>
+  <b>Time decay:</b> how much the contract's fair price drifts each minute if the coin doesn't move at all.<br>
+  <b>If the coin moves:</b> how many cents the contract should move for a small move in the coin.<br>
+  <b>Distance to strike:</b> how far the coin is from the target price, counted in "typical moves" until the close. 2 or more means it would take an unusually big move to flip.<br>
+  <b>Order book lean:</b> how many contracts people are waiting to buy on each side (near the current price). Positive = more buyers waiting on YES.<br>
+  <b>Who's buying:</b> which side traders paid up for in the last 2 minutes.<br>
+  <b>Priced-in swing:</b> how big a move Kalshi's prices assume, compared with Fairline's normal estimate. Over 1× = the market expects a wild hour.<br>
+  <b>Chance to hit:</b> how often the sell price later reached that level from here (history), or in Fairline's simulation.<br>
+  <b>Coin trend (5 min):</b> the coin's move over 5 minutes compared with a normal 5 minutes. These did not predict winners in our tests; treat them as context.</details>
  <div class="card" id="scTix" hidden></div>
  <div id="scPos"></div>
  <div id="scLad"></div>
- <div class="card lg"><b>Coin:</b> candles · <span class="am">┅ strike</span> · <span class="ok">green cone</span> = Fairline's ±1σ / ±2σ range to the close · <span class="am">amber band</span> = 60-second settlement average<br>
- <b>Contract:</b> mid-price candles · <span class="cy">blue band</span> = bid/ask · white line = Fair · <span class="am">amber dots</span> = Truth · ▲ entries ○ exits · dashed green / red = open target / stop<br>
- <b>Snap:</b> contract move minus the coin-justified move each minute (dashed = strategy trigger) · <b>Tape:</b> <span class="ok">takers buying this side ↑</span> / <span class="bad">the other side ↓</span> · <span class="cy">line</span> = order-book pressure<br>
- Tap the chart for exact values. Contract history comes from Kalshi; tape and pressure build while the app is open.<br><b>TradingView chart:</b> pinch to zoom, drag to pan, drag the pane borders to resize; switch layers on and off with the buttons above it. Strategy entries show as arrows with the strategy's icon, exits as circles with the P&amp;L.</div>
+ <details class="card lg"><summary><b>How to read the chart</b></summary>
+  <b>Top panel (coin):</b> the coin's price candles. The amber dashed line is the target price (strike). The green cone is the range Fairline expects the coin to end in. The amber band at the end is the final 60 seconds, whose average price decides the result.<br>
+  <b>Middle panel (contract):</b> the contract's price in cents. Blue band = buy price (top) and sell price (bottom). White line = Fairline's fair price. Amber dots = what history says that price was worth. ▲ = your buys, ○ = your sells, dashed green / red = your target and stop.<br>
+  <b>Lower panels:</b> "Contract vs coin" each minute, and "Who's buying" (bars) with the order-book lean (line).<br>
+  Pinch to zoom, drag to pan, and switch layers on and off with the buttons above the chart. Tap the chart for exact values.</details>
 </section>
 
-<!-- MANUAL -->
-<section id="t-man" hidden>
- <div class="card"><h2>Check a market by hand</h2>
-  <div class="muted">For Kalshi (without the proxy), Polymarket US, or anything else. Type what you see in the app. It gets the same fair-value math, fees and TRADE/NO TRADE rules, then stays on your Signals list.</div>
-  <div class="g2"><div><label>Venue</label><select id="mV"><option value="K">Kalshi</option><option value="U">Polymarket US</option><option value="P">Polymarket (intl)</option><option value="O">Other (no fee)</option></select></div>
-   <div><label>Coin</label><select id="mA"><option>BTC</option><option>ETH</option><option>SOL</option><option>XRP</option></select></div></div>
-  <div class="g2"><div><label>Contract</label><select id="mT"><option value="updown">Up / Down (price to beat)</option><option value="above">Above strike</option><option value="below">Below strike</option><option value="range">Range (between)</option></select></div>
-   <div><label>Timeframe</label><select id="mTf"><option value="15m">15 min</option><option value="1h">1 hour</option><option value="4h">4 hour</option><option value="5m">5 min</option></select></div></div>
-  <div class="g2" id="mK1"><div><label>Strike / price to beat ($)</label><input id="mK" inputmode="decimal"></div><div><label>Closes at (your time)</label><input id="mC" type="time"></div></div>
-  <div class="g2" id="mK2" hidden><div><label>Range low ($)</label><input id="mL" inputmode="decimal"></div><div><label>Range high ($)</label><input id="mU" inputmode="decimal"></div></div>
-  <div class="g2"><div><label>YES / UP bid (¢)</label><input id="mYb" inputmode="decimal"></div><div><label>YES / UP ask (¢)</label><input id="mYa" inputmode="decimal"></div></div>
-  <div class="g2"><div><label>Settles on</label><select id="mAv"><option value="60">60-second average (Kalshi, Poly)</option><option value="0">single price at close</option></select></div><div><label>Fee rate (Poly US / other)</label><input id="mF" inputmode="decimal" placeholder="0.095"></div></div>
-  <div class="row"><button class="btn" id="mGo">Evaluate &amp; watch</button></div>
-  <div id="mOut"></div></div>
- <div class="card"><h2>Watching (manual)</h2><div id="mList" class="muted">None yet.</div></div>
+<!-- VOLATILITY -->
+<section id="t-vol" hidden>
+ <div class="card"><h2>🌪️ How wild is it right now?</h2>
+  <div class="muted">"Last hour" is how much the coin has actually been moving. "Calm normal" is a typical hour from Sep 25 to Nov 24. "Kalshi prices" is how big a move the hourly contracts are betting on. When those last two disagree, one side of the bet is mispriced.</div>
+  <div id="vNow"></div></div>
+ <div class="card"><h2>Volatility ideas, scored live</h2>
+  <div class="muted">Every hour and every 15-minute window, Fairline writes down what each idea would have bought at that moment's real prices, then scores it when the market settles. Nothing is bought, and it only runs while the app is open. The backtest line on each card is what the idea did on past Kalshi prices.</div>
+  <div class="kpis" id="vK" style="margin-top:8px"></div></div>
+ <div id="vIdeas"></div>
+ <div class="card"><h2>Playbook for wild markets</h2>
+  <p class="muted"><b>Wild doesn't mean easy money.</b> Kalshi's prices already include bigger swings. In the last 10 days BTC moved about 1.8× as much per hour as in Sep–Nov, and the hourly contracts priced in most of that: actual moves ran only 1.1× (BTC) to 1.2× (ETH) what was priced, and buying the cheap tails still lost.</p>
+  <p class="muted"><b>Big swings hit your target and your stop more often.</b> In the wild Nov 25–Dec 4 stretch, +20% targets on 15-minute contracts filled 77–80% of the time, and those trades still lost 8–12% on average, because the misses cost more than the hits paid.</p>
+  <p class="muted"><b>Cheap contracts lose the most.</b> People overpay for long shots, and fast markets widen the gap between buy and sell prices. A 3¢ gap on a 20¢ contract costs you 15% the moment you buy.</p>
+  <p class="muted"><b>Size down.</b> Losses come faster when prices jump. Keep each practice trade small compared with your bankroll.</p>
+  <p class="muted"><b>Let the scoreboard decide.</b> If an idea above stays positive for 100+ live trades, it's worth a closer look. Until then, nothing here is a proven edge.</p></div>
+ <div class="row"><button class="btn sm alt" id="vReset">Reset the live scoreboard</button></div>
 </section>
 
-<!-- LEDGER -->
+<!-- MY TRADES -->
 <section id="t-led" hidden>
- <div class="card fav" id="dfSum"></div>
- <div class="card fav" id="favSum"></div>
- <div class="card"><h2>Calibration: does the model beat the market?</h2>
-  <div class="muted">Every market gets logged at fixed checkpoints (NO TRADE calls too) and graded when it settles. "Δ Brier" below 0 means the fair value beat the market price. A venue/timeframe only earns real <b class="ok">ENTRY</b> calls after 500+ graded checkpoints with the whole 90% confidence range below zero.</div>
-  <div id="calTable"></div>
-  <h3>Reliability (do 70% calls happen 70% of the time?)</h3>
-  <canvas id="rel" width="640" height="420"></canvas>
-  <div class="muted" style="margin-top:4px"><span class="ok">●</span> fair value &nbsp; <span style="color:#8a97ab">●</span> market price &nbsp; dashed = perfect calibration · dot size = count</div></div>
- <div class="card"><h2>Paper trades</h2><div id="trSum"></div><div id="trList"></div>
-  <div class="row"><button class="btn alt" id="lCsv">Export CSV</button><button class="btn alt" id="lMC">Monte Carlo on these</button><button class="btn red" id="lReset">Reset ledger</button></div><div id="lMCout"></div></div>
-</section>
-
-<!-- LAB -->
-<section id="t-lab" hidden>
- <div class="card"><h2>🧪 Strategy Lab</h2><div class="muted" id="labIntro"></div><div class="kpis" id="labK" style="margin-top:8px"></div></div>
- <div id="labList"></div>
-</section>
-
-<!-- BACKTEST -->
-<section id="t-bt" hidden>
- <div class="card"><h2>Backtest on settled markets (walk-forward)</h2>
-  <div class="muted">Replays real settled markets. It rebuilds the fair value at each checkpoint using only data from before that moment, trains the market-weight on earlier days, and grades it on the next day. Only out-of-sample days count.</div>
-  <div class="g2"><div><label>Venue</label><select id="bV"><option value="P">Polymarket (no proxy needed)</option><option value="K">Kalshi 15m (needs proxy)</option></select></div><div><label>Coin</label><select id="bA"><option>BTC</option><option>ETH</option><option>SOL</option><option>XRP</option></select></div></div>
-  <div class="g3"><div><label>Timeframe</label><select id="bTf"><option>15m</option><option>1h</option><option>4h</option></select></div><div><label>Days</label><select id="bD"><option>2</option><option selected>3</option><option>5</option><option>7</option></select></div><div><label>Poly half-spread ¢</label><input id="bHs" value="0.5" inputmode="decimal"></div></div>
-  <div class="row"><button class="btn" id="bGo">Run backtest</button></div>
-  <div class="bar"><i id="bBar"></i></div><div id="bProg" class="muted"></div></div>
- <div id="bOut"></div>
+ <div class="card"><h2>📒 My practice trades</h2>
+  <div class="muted">Trades you placed from the ticket on the Trade tab. Paper only: no real money moves.</div>
+  <div id="trSum"></div></div>
+ <div class="card"><h2>History</h2><div id="trList"></div>
+  <div class="row"><button class="btn alt" id="lCsv">Export CSV</button><button class="btn red" id="lReset">Clear my trades</button></div></div>
 </section>
 
 <!-- SETTINGS -->
 <section id="t-set" hidden>
- <div class="card"><h2>Coins &amp; venues</h2>
+ <div class="card"><h2>Coins</h2>
   <div class="row" id="sAssets"></div>
-  <label class="chk"><input type="checkbox" data-k="showPoly"> Show Polymarket (intl) as reference</label>
-  <label class="chk"><input type="checkbox" data-k="showKalshi"> Show Kalshi (needs proxy below)</label>
-  <label>Paper bankroll ($)</label><input data-k="bank" inputmode="decimal"></div>
- <div class="card"><h2>Kalshi proxy (free Cloudflare Worker)</h2>
-  <div class="muted">Kalshi blocks phone browsers from reading its prices, so a tiny free relay fixes it. It can only <b>read</b> public prices; it can't trade or see any account. It also fetches Polymarket's exact "price to beat".</div>
+  <label>Practice bankroll ($)</label><input data-k="bank" inputmode="decimal">
+  <label>Practice $ per trade (used when the ticket's contract count is 0)</label><input data-k="scStake" inputmode="decimal">
+  <label class="chk"><input type="checkbox" data-k="scAlert"> Pop-up and buzz when any target or stop fills (otherwise only for the market on screen)</label></div>
+ <div class="card"><h2>Where you place real trades</h2>
+  <div class="muted">Coinbase's prediction markets are Kalshi's contracts: same prices, same results. Coinbase adds its own fee on top of Kalshi's and doesn't publish the formula. Fairline estimates it as a markup on Kalshi's fee. Check Coinbase's order preview and adjust the markup to match.</div>
+  <div class="g2"><div><label>I trade on</label><select data-k="venue"><option value="coinbase">Coinbase</option><option value="kalshi">Kalshi directly</option></select></div><div><label>Coinbase markup on Kalshi's fee (%)</label><input data-k="cbMark" data-pct="1" inputmode="decimal"></div>
+   <div><label>Kalshi taker fee rate</label><input data-k="kFee" inputmode="decimal"></div><div><label>Kalshi maker fee rate</label><input data-k="kMaker" inputmode="decimal"></div></div></div>
+ <div class="card"><h2>Kalshi price connection (free, read-only)</h2>
+  <div class="muted">Kalshi blocks phone browsers from reading its prices, so a tiny free relay fixes it. It can only <b>read</b> public prices. It can't trade or see any account.</div>
   <ol class="muted" style="padding-left:18px">
    <li>Go to <b>dash.cloudflare.com</b> and sign up free.</li>
    <li><b>Workers &amp; Pages → Create → Start with Hello World</b>. Name it <b>fairline-proxy</b> → <b>Deploy</b>.</li>
@@ -185,76 +170,55 @@ nav button{font-size:9.5px;min-width:0;white-space:nowrap}
   <pre id="wCode"></pre><div class="row"><button class="btn alt sm" id="wCopy">Copy code</button></div>
   <label>Worker URL</label><input data-k="worker" placeholder="https://fairline-proxy.yourname.workers.dev" autocomplete="off">
   <div class="row"><button class="btn sm" id="wTest">Save &amp; test</button><span id="wMsg" class="muted"></span></div></div>
- <div class="card"><h2>Rules &amp; risk</h2>
-  <div class="g3"><div><label>Min edge (¢)</label><input data-k="minEdge" data-pct="1" inputmode="decimal"></div><div><label>Max spread (¢)</label><input data-k="maxSpread" data-pct="1" inputmode="decimal"></div><div><label>Model vs mkt max (pts)</label><input data-k="maxDiv" data-pct="1" inputmode="decimal"></div>
-   <div><label>Kelly fraction</label><input data-k="kelly" inputmode="decimal"></div><div><label>Max / trade (%)</label><input data-k="cap" data-pct="1" inputmode="decimal"></div><div><label>Same-hour cap (%)</label><input data-k="corrCap" data-pct="1" inputmode="decimal"></div>
-   <div><label>Max open</label><input data-k="maxOpen" inputmode="numeric"></div><div><label>Daily stop (%)</label><input data-k="dayStop" data-pct="1" inputmode="decimal"></div><div><label>Order type</label><select data-k="mode"><option value="taker">Taker (buy the ask)</option><option value="maker">Maker (limit order)</option></select></div></div></div>
- <div class="card"><h2>Model</h2>
-  <div class="g3"><div><label>Model weight vs market</label><input data-k="wm" inputmode="decimal"></div><div><label>Implied-vol weight ≤1h</label><input data-k="wivShort" inputmode="decimal"></div><div><label>Implied-vol weight 4h</label><input data-k="wivLong" inputmode="decimal"></div>
-   <div><label>Basis Kalshi (bp)</label><input data-k="bBrti" inputmode="decimal"></div><div><label>Basis Poly (bp)</label><input data-k="bCl" inputmode="decimal"></div><div><label>Event vol ×</label><input data-k="evMult" inputmode="decimal"></div><div><label>Volatility multiplier</label><input data-k="vk" inputmode="decimal"></div></div>
-  <label>Scheduled events (CPI, jobs, FOMC…): times when volatility spikes</label>
-  <div class="row"><input type="datetime-local" id="evIn" style="flex:1"><button class="btn sm" id="evAdd">Add</button></div><div id="evList" class="muted"></div></div>
- <div class="card fav"><h2>⭐ Favorites strategy (paper test)</h2>
-  <div class="muted">Paper-buys the 90–97¢ side of Kalshi hourly BTC/ETH "above" markets under the tested rule (see Guide). It never places real orders.</div>
-  <label class="chk"><input type="checkbox" data-k="dfOn"> Run the ☀️ Daily Fade paper test (BTC 5pm ladder)</label>
-  <label class="chk"><input type="checkbox" data-k="echoOn"> Run the 📦 ETF Echo paper test (3pm ET after $200M+ ETF-flow days)</label>
-  <label class="chk"><input type="checkbox" data-k="echoXOn"> Also log 🔁 Echo extras (3:00 and 3:15 fifteen-minute legs, 4–5pm fade)</label>
-  <label class="chk"><input type="checkbox" data-k="favOn"> Run the ⭐ hourly favorites paper test</label>
-  <div class="g3"><div><label>Paper $ per bet</label><input data-k="favStake" inputmode="decimal"></div><div><label>📦 Echo $ per bet</label><input data-k="echoStake" inputmode="decimal"></div><div><label>Sides</label><select data-k="favSide"><option value="auto">Tested default</option><option value="NO">NO side only</option><option value="both">Both sides</option></select></div></div></div>
- <div class="card"><h2>🎯 Scalping desk</h2>
-  <div class="muted">Paper strategies run on every Kalshi BTC/ETH 15m, hourly and daily market the app has loaded while it's open, on screen or not. Nothing is ever sent to Kalshi.</div>
-  <div class="g2"><div><label>Paper $ per strategy bet</label><input data-k="scStake" inputmode="decimal"></div><div></div></div>
-  <label class="chk"><input type="checkbox" data-k="scAlert"> Pop-up + buzz on every strategy entry (otherwise only for the market on screen)</label>
-  <div id="stToggles"></div>
-  <div class="row"><button class="btn alt sm" data-go="man">✍️ Manual price checker</button><button class="btn alt sm" data-go="bt">🧪 Backtester</button></div></div>
- <div class="card"><h2>Fees (edit if venues change them)</h2>
-  <div class="g3"><div><label>Kalshi taker rate</label><input data-k="kFee" inputmode="decimal"></div><div><label>Kalshi maker rate</label><input data-k="kMaker" inputmode="decimal"></div><div><label>Kalshi rounding</label><select data-k="kRound"><option value="cent">Up to the cent</option><option value="hund">Up to 1/100¢</option></select></div>
-   <div><label>Poly US rate</label><input data-k="pusRate" inputmode="decimal"></div><div><label>Maker pick-off haircut (¢)</label><input data-k="haircut" data-pct="1" inputmode="decimal"></div></div>
-  <div class="row"><button class="btn" id="sSave">Save settings</button></div></div>
+ <details class="card"><summary><b>Advanced: Fairline's price model</b></summary>
+  <div class="muted">These shape the white "fair price" line and the simulations. Leave them alone unless you know why.</div>
+  <div class="g3"><div><label>Weight on Fairline vs market</label><input data-k="wm" inputmode="decimal"></div><div><label>Options-vol weight ≤1h</label><input data-k="wivShort" inputmode="decimal"></div><div><label>Options-vol weight 4h</label><input data-k="wivLong" inputmode="decimal"></div>
+   <div><label>Kalshi index gap (bp)</label><input data-k="bBrti" inputmode="decimal"></div><div><label>News-minute vol ×</label><input data-k="evMult" inputmode="decimal"></div><div><label>Volatility multiplier</label><input data-k="vk" inputmode="decimal"></div></div>
+  <label>Scheduled news (CPI, jobs, Fed): times when moves get bigger</label>
+  <div class="row"><input type="datetime-local" id="evIn" style="flex:1"><button class="btn sm" id="evAdd">Add</button></div><div id="evList" class="muted"></div></details>
+ <div class="row"><button class="btn" id="sSave">Save settings</button></div>
 </section>
 
-<!-- GUIDE -->
+<!-- HELP -->
 <section id="t-guide" hidden>
- <div class="card"><h2>🎯 The scalping desk</h2>
-  <p class="muted">The <b>Scalp</b> tab covers Kalshi's BTC and ETH 15-minute, hourly and 5pm daily markets. Pick a timeframe and coin. On hourly and daily, tap a strike in the ladder below the chart. <b>BUY YES / BUY NO</b> loads the scalp ticket.</p>
-  <h3>The chart, top to bottom</h3>
-  <p class="muted"><b>Coin:</b> candles, the strike (amber dashed), Fairline's ±1σ/±2σ cone for where it settles, and the 60-second settlement window. <b>Contract:</b> mid-price candles with the bid/ask band, the white Fair line (model) and amber Truth dots, plus ▲ entries, ○ exits and dashed target/stop lines. <b>Snap:</b> each minute, how far the contract moved beyond what the coin's move justified. <b>Tape:</b> contracts bought by takers on each side, with the cyan order-book pressure line. Tap the chart for exact values; flip YES/NO to see either side's price. By default the chart is TradingView's free Lightweight Charts™ library (Apache 2.0) fed with Fairline's own data: pinch to zoom, drag to pan, resize the panes, and toggle Fair, Truth, bid/ask, cone, trades, Snap and Tape. The "Classic chart" button switches back to the original drawing.</p>
-  <h3>Custom indicators</h3>
-  <p class="muted"><b>Fair:</b> Fairline's model probability. <b>Truth:</b> what a contract at this price with this much time left actually won from Sep 24 to Nov 23 (11,593 fifteen-minute markets, 2,700 hourly ladders and 103 daily ladders, BTC+ETH). It's trend-neutral: BTC fell 28% and ETH 37% in that stretch, which made every NO look great, so Truth averages the YES-side and NO-side results to cancel the trend. The tile shows the cheaper side's edge after the fee. <b>Snap:</b> contract move minus model move over the last minute. <b>Θ:</b> what YES gains or loses per minute if the coin sits still. <b>Δ:</b> how far YES moves for one step in the coin: BTC $25 / $100 / $250 and ETH $1 / $5 / $10 on 15m / hourly / daily. <b>Z:</b> distance to the strike in standard deviations of the move expected before close. <b>Pressure:</b> resting YES bids vs NO bids within 3¢ of the top (−1 to +1). <b>Flow:</b> takers buying YES vs NO over 2 minutes. <b>Heat:</b> the volatility the market's prices imply divided by Fairline's forecast; above 1 means cheap contracts are extra expensive. <b>Touch:</b> how often the sell price reached +5¢ (or 2× for contracts under 15¢) from this price and time left in that history, plus the model's estimate. <b>Momentum:</b> the coin's 5-minute move in σ. <b>Lock:</b> final minute only, how much of the 60-second average is already in and what the rest needs to average.</p>
-  <h3>Strategies (all paper)</h3>
-  <p class="muted">⚖️ <b>Truth Fade</b> buys the side history says is underpriced after the fee, mostly 80–97¢ favorites, held to settlement. 🪃 <b>Snapback</b> fades contracts that outran the coin. 🏃 <b>Catch-up</b> buys contracts that haven't caught up to a coin move; it's off by default because it lost in a two-month backtest (Kalshi reprices within about a second). ⚡ <b>Spike Seller</b> is your sell-into-the-spike idea, pure price. 💥 <b>Spike Favorite</b> does the reverse on BTC hourly markets: after a spike with 8–30 min left it buys the 75–97¢ side the spike moved toward and holds to settlement. 🚀 <b>Breakout</b> rides 5-minute momentum when takers agree. 🔒 <b>Last-Minute Lock</b> buys near-certain outcomes in the final 75 seconds. 🎟️ <b>Lottery</b> is the 1–5¢ play, kept as a control. ⭐ Favorites and ☀️ Daily Fade keep running as before. The exact rules are on each Lab card.</p>
-  <h3>How paper exits are counted</h3>
-  <p class="muted">Entries pay the ask plus Kalshi's taker fee. Every paper buy on Kalshi re-checks the live order book first and fills at that ask; if the signal is gone on the live book, the buy is skipped and counted on the strategy's Lab card. A target is a resting sell: it counts as filled once the bid reaches it and pays the maker fee from Settings. Stops and time stops sell at the bid and pay the taker fee. Quotes refresh every 3 seconds for both 15-minute markets, the hourly strike nearest 50¢, the market on screen and anything open, so spikes shorter than that are missed. Real fills can be worse: other sellers may be ahead of you at the target.</p>
-  <h3>Honest status</h3>
-  <p class="muted">Only ⭐ Favorites and ☀️ Daily Fade passed a backtest on Kalshi prices; 📦 ETF Echo passed one on coin prices; 💥 Spike Favorite passed one on Kalshi minute quotes for BTC (not ETH). Truth Fade uses the same price bias with a broader rule. Snapback, Breakout and Lock are new and untested. Spike Seller lost in a two-month backtest and is off by default. Catch-up lost in a two-month backtest and is off by default, and the Lottery control is a known loser. Strategies only run while the app is open on screen. The Lab is the test: give each one 100+ settled bets before trusting it. The free Cloudflare plan allows 100,000 proxy requests a day; the desk uses about 2–3 a second, so roughly 9–14 hours of screen time a day.</p></div>
- <div class="card"><h2>What this is (and isn't)</h2>
-  <p class="muted">The research verdict: <b>no public signal reliably beats the market price on 5-minute to 4-hour crypto contracts after fees.</b> Directional accuracy at the open is about 50–53% on every timeframe. A 75% win rate is easy by buying favorites, and it still loses money after fees.</p>
-  <p class="muted">So Fairline is a <b>fair-value calculator plus a lie detector</b>. It prices every contract from how much the coin is likely to move before close, including the 60-second settlement averaging, volatility by time of day, fat tails and options-market volatility. It blends that with the market price, subtracts the exact fees, and only flags an entry when what's left clears a safety margin. Expect NO TRADE on almost everything. If it says TRADE often, something is wrong.</p>
-  <h3>How to read a card</h3>
-  <p class="muted"><b>Market</b> = the venue's price. <b>Model</b> = pure math probability. <b>Fair</b> = blended fair value (mostly market, a little model). <b>Edge</b> = fair value minus what you'd pay including fees.<br><b class="ok">ENTRY</b> = passed every rule and this venue/timeframe has proven calibration. <b class="am">PAPER ENTRY</b> = passed every rule but isn't proven yet, so it's logged only. <b class="cy">REF</b> = Polymarket international (not for US users, tracked for learning only).</p>
-  <h3>📦 ETF Echo (paper test)</h3>
-  <p class="muted">From the Edge Finder flow study (Nov 2026). Since in-kind ETF creations began on 29 Jul 2025, when the previous trading day's net spot-BTC-ETF flow was $200M or more either way, BTC moved the same way in the 3–4pm ET hour 61% of the time (166 days; ETH 60%). Before that it was a coin flip, so treat it as a regime that can end. Between 3:00 and 3:10pm ET on those days, Fairline paper-buys the matching side (inflow: YES, outflow: NO) on the 4pm BTC and ETH ladders, on the strike nearest 50¢ and only at 55¢ or less, and holds to 4pm. Every morning a regime guard replays the rule on the last 60 signal days with Coinbase prices and switches a coin off if fewer than 52% went the right way. Flows come from the TFTC tracker (CC-BY, sourced from SoSoValue). Pass mark: 56.75% or better and a paper profit after 60 BTC bets; drop it if it's under 50% after 40. 🔁 Echo extras logs the 3:00 and 3:15 fifteen-minute contracts and a 4–5pm fade separately.</p>
-  <h3>☀️ Daily Fade (paper test)</h3>
-  <p class="muted">The same overpricing shows up on Kalshi's once-a-day 5pm BTC ladder, where you have hours instead of minutes. Between 8am and 2pm ET, buy NO on the strike whose NO costs 90–97¢ (1¢ spread), choosing the most expensive one, and hold to 5pm. In other words you're betting BTC won't rally past a level the crowd gives about a 3–10% chance. Backtest, one $100 bet per day: 77 days across Aug 24–Nov 23, 1 loss, +$191, including +$19 on the month it was never tuned on. The risk is lopsided: one big afternoon rally costs about $97, roughly a month of wins. Fridays are skipped because Kalshi runs a weekly ladder at 5pm then, which wasn't tested. Paper only; Kalshi directly, never through an app that adds a per-contract fee.</p>
-  <h3>⭐ Favorites (paper test)</h3>
-  <p class="muted">Why it exists: in a month of Kalshi hourly data, contracts bought at 15¢ or less lost 23–95% of the money paid, while 80¢+ contracts were about break-even. Cheap contracts are overpriced because people buy them as lottery tickets. Expensive ones win slightly more often than their price says, but Kalshi's fee eats most of that. Filtering to the conditions where favorites did best (1¢ spread, 90–97¢, 6–30 min left, price not moving toward the strike; BTC NO side only) gave about +1% per bet (about $1 on a $100 bet) in the two months used to design it (Sep 24–Nov 23), on both coins. On a month it never saw (Aug 24–Sep 24, every 4th hour) it made +2.1% per bet on BTC (175 bets, 4 lost) and +1.1% on ETH (163 bets, 6 lost). Hold to settlement: selling early lost money to the spread and a second fee. It loses roughly 1 bet in 30, and one loss wipes out about 20 wins.</p>
-  <p class="muted">This is a forward test, not a proven edge. Extra fees kill it: trading through an app that adds $0.01 per contract (about 1% at 95¢) erases the whole margin, so it only makes sense on Kalshi directly at its standard fee.</p>
-  <h3>The rules (all must pass)</h3>
-  <p class="muted">Fresh data (spot &lt;5 s) · inside the entry window (15m: 2–12 min left, 1h: 5–50, 4h: 15–200; 5m display only; never the final minute) · spread ≤3¢ · enough size at the price · edge ≥2¢ (or ≥1.5¢ and ≥30% of cost for contracts under 10¢) · model within 20 points of the market · risk caps: ¼ Kelly, max 2% per trade, 5% same-hour, 3 open, −6% daily stop.</p>
-  <h3>Your 3–10¢ scalps</h3>
-  <p class="muted">If prices are fair, a 5¢ contract reaches 20¢ about 25% of the time, which is break-even before fees and a loser after (Kalshi fees ≈29% of the stake on a 5¢→20¢ round trip). It only works when the model shows the cheap side is underpriced: event minutes or volatility spikes. Fairline flags exactly those cases.</p>
+ <div class="card"><h2>📘 What Fairline is</h2>
+  <p class="muted">A practice (paper) trading app for Kalshi's Bitcoin and Ethereum price contracts, the same contracts Coinbase's prediction markets sell. You get live prices, a chart, a trade ticket with a clear exit plan, and a scoreboard. Fairline never places real orders or touches your money.</p>
+  <h3>The contracts in 30 seconds</h3>
+  <p class="muted"><b>15-minute UP / DOWN:</b> "Will BTC be higher at 2:15 than it was at 2:00?" UP pays $1 if yes, DOWN pays $1 if no.<br>
+  <b>Hourly "above":</b> "Will BTC be above $44,000 at 3pm?" YES pays $1 if it is, NO pays $1 if it isn't. There's a ladder of target prices ($100 apart for BTC); tap one under the chart.<br>
+  <b>The price is the crowd's odds.</b> A 30¢ contract means about a 30% chance. If you're right you get $1 (70¢ profit, minus fees). If you're wrong you get $0.<br>
+  <b>The result</b> uses the average price over the last 60 seconds before the close, not one tick.</p>
+  <h3>Words you'll see</h3>
+  <p class="muted"><b>Buy price (ask):</b> what you pay right now.<br>
+  <b>Sell price (bid):</b> what you'd get if you sold right now.<br>
+  <b>Spread:</b> the gap between the two. You lose it the moment you buy. A 2¢ spread on a 20¢ contract is 10% gone.<br>
+  <b>Fee:</b> Kalshi charges about 7% × price × (1 − price) per contract, at most about 1.75¢ (at 50¢). Coinbase adds its own markup on top; set it in Settings.<br>
+  <b>Entry:</b> the moment you buy. <b>Exit:</b> the moment you sell, or the close.<br>
+  <b>Target (take profit):</b> a sell order waiting at a higher price. It fills when someone is willing to pay that price.<br>
+  <b>Stop (stop loss):</b> if the sell price falls to this level, you sell to limit the damage.<br>
+  <b>Time stop:</b> sell after a set number of minutes no matter what.<br>
+  <b>Hold to the end:</b> don't sell; you get $1 or $0 at the close.<br>
+  <b>Fair price / fair chance:</b> Fairline's estimate of the real chance, from how far the coin is from the target price, the time left and how much the coin usually moves.<br>
+  <b>Edge:</b> fair price minus what you pay including fees. +3¢ edge means you'd make 3¢ per contract on average <i>if</i> Fairline's estimate is right. Negative edge means you're overpaying. It's an estimate, not a promise.<br>
+  <b>Volatility:</b> how much and how fast the coin moves. See the 🌪️ tab.<br>
+  <b>Paper trade:</b> a pretend trade at real prices.</p>
+  <h3>When to enter</h3>
+  <p class="muted">The ticket checks these for you: a spread of 2¢ or less; enough time left (5+ minutes on 15-minute contracts, 10+ on hourly), because near the close prices jump to 0 or 100 and bots win; a price between 10¢ and 90¢; and a simulation that doesn't expect a loss. Decide your exit before you buy. Passing the checklist only avoids the worst setups. It doesn't make a trade a winner.</p>
+  <h3>When to exit</h3>
+  <p class="muted">Set the target when you buy; it waits and fills by itself. Stops protect you, but in fast markets they often fire on noise; in our tests, adding a stop made results worse. A time stop saves you from watching the screen. Holding to the end turns the trade into a simple yes/no bet.</p>
+  <h3>What we tested (the honest part)</h3>
+  <p class="muted">Quick trades aiming for +20% on BTC and ETH 15-minute and hourly contracts hit their target 40–80% of the time but still lost 9–19% per trade on average (Sep 25–Dec 4, 2026). Every automated strategy we built either lost money or stopped working, so they've been removed. Chart indicators (trend, order flow, momentum) didn't predict these contracts after fees. Use Fairline to practise, plan exits and see your real costs, not as a money machine.</p>
   <h3>Before real money</h3>
-  <p class="muted">Paper-trade until the Ledger shows the venue/timeframe beating the market over 500+ graded checkpoints, and the backtest's out-of-sample edge has a confidence range above zero. Connecticut access to Kalshi and Polymarket US is being fought in court; check before trading. Polymarket international is not for US users.</p></div>
+  <p class="muted">Practise until My trades shows a profit over 100+ trades. Connecticut's access to Kalshi and Coinbase prediction markets is being fought in court; check before trading.</p></div>
 </section>
 </main>
 
 <nav>
- <button data-t="sc" class="on"><span>🎯</span>Scalp</button>
- <button data-t="sig"><span>📡</span>Board</button>
- <button data-t="lab"><span>🧪</span>Lab</button>
- <button data-t="led"><span>📒</span>Ledger</button>
+ <button data-t="sc" class="on"><span>🎯</span>Trade</button>
+ <button data-t="vol"><span>🌪️</span>Volatility</button>
+ <button data-t="led"><span>📒</span>My trades</button>
  <button data-t="set"><span>⚙️</span>Settings</button>
- <button data-t="guide"><span>📘</span>Guide</button>
+ <button data-t="guide"><span>📘</span>Help</button>
 </nav>
 
 <script src="lwc.js"></script>
@@ -275,12 +239,16 @@ const fmtP=p=>p==null?'?':'$'+(p>=1000?p.toLocaleString(undefined,{maximumFracti
 let toastT=null;function toast(msg){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);t.onclick=()=>t.remove()}t.textContent=msg;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),6000)}
 
 /* ================= config ================= */
-const DEF={bank:500,worker:'',assets:{BTC:true,ETH:true,SOL:false,XRP:false},showPoly:true,showKalshi:true,
- kFee:0.07,kMaker:0.0175,kRound:'cent',pusRate:0.095,mode:'taker',haircut:0.015,
+const DEF={bank:500,worker:'',assets:{BTC:true,ETH:true,SOL:false,XRP:false},showPoly:false,showKalshi:true,
+ kFee:0.07,kMaker:0.0175,kRound:'cent',pusRate:0.095,mode:'taker',haircut:0.015,venue:'coinbase',cbMark:0.25,
  minEdge:0.02,lsEdge:0.015,lsPct:0.30,maxSpread:0.03,maxDiv:0.20,wm:0.25,wivShort:0.2,wivLong:0.4,bBrti:2,bCl:3,evMult:4,
- kelly:0.25,cap:0.02,corrCap:0.05,maxOpen:3,dayStop:0.06,events:[],vk:1,favOn:true,favStake:100,favSide:'auto',dfOn:true,echoOn:true,echoXOn:true,echoStake:100,echoThr:200,echoMax:0.55,
- scStake:100,scAlert:false,st:{tru:true,snap:false,lag:false,spk:false,sfav:false,hf:true,brk:false,lock:false,lot:false}};
-let cfg={...DEF,...store.get('fl.cfg',{})};cfg.assets={...DEF.assets,...(cfg.assets||{})};cfg.st={...DEF.st,...(cfg.st||{})};if((cfg.stMig||0)<1){cfg.st.lag=false;cfg.stMig=1;try{store.set('fl.cfg',cfg)}catch(e){}}if(cfg.stMig<2){cfg.st.spk=false;cfg.stMig=2;try{store.set('fl.cfg',cfg)}catch(e){}}if(cfg.stMig<3){cfg.st.snap=false;cfg.st.lot=false;cfg.stMig=3;try{store.set('fl.cfg',cfg)}catch(e){}}if(cfg.stMig<4){Object.assign(cfg.st,{sfav:false,brk:false,lock:false,hf:true});cfg.stMig=4;try{store.set('fl.cfg',cfg)}catch(e){}}
+ kelly:0.25,cap:0.02,corrCap:0.05,maxOpen:3,dayStop:0.06,events:[],vk:1,scStake:100,scAlert:false};
+let cfg={...DEF,...store.get('fl.cfg',{})};cfg.assets={...DEF.assets,...(cfg.assets||{})};
+// v5 (Dec 2026): automated strategies removed. Clear their settings and paper records once; keep only the user's own trades.
+if((cfg.stMig||0)<5){for(const k of['st','favOn','favStake','favSide','dfOn','echoOn','echoXOn','echoStake','echoThr','echoMax'])delete cfg[k];cfg.showPoly=false;cfg.venue=cfg.venue||'coinbase';cfg.cbMark=cfg.cbMark??0.25;cfg.stMig=5;
+ try{const L=store.get('fl.led',[]);store.set('fl.led',L.filter(r=>r.k==='t'&&r.strat==='tix'));for(const k of['fl.miss','fl.echo','fl.ev'])localStorage.removeItem(k);
+  const t=store.get('fl.tix',{});store.set('fl.tix',{...t,tp:20,tpu:'%',sl:0,ts:0});if(store.get('fl.sctf','15m')==='1d')store.set('fl.sctf','15m')}catch(e){}
+ try{store.set('fl.cfg',cfg)}catch(e){}}
 const saveCfg=()=>store.set('fl.cfg',cfg);
 const AS={BTC:{cb:'BTC-USD',gm:'btcusd',cc:'BTC_USD',dc:'BTC',dp:'BTC-',pm:'btc',kq:'KXBTC15M',kd:'KXBTCD',kr:'KXBTC'},
  ETH:{cb:'ETH-USD',gm:'ethusd',cc:'ETH_USD',dc:'ETH',dp:'ETH-',pm:'eth',kq:'KXETH15M',kd:'KXETHD',kr:'KXETH'},
@@ -349,8 +317,9 @@ function modelP(m,x){const tau=(m.close-x.now)/1000;const v1=tau>=m.A?fwdVar(x.a
 
 /* ================= fees ================= */
 const rUp=x=>cfg.kRound==='cent'?Math.ceil(x*100-1e-9)/100:Math.ceil(x*10000-1e-9)/10000;
-function feeFor(m,p,C){C=Math.max(1,C||100);if(m.v==='K')return rUp(cfg.kFee*C*p*(1-p))/C;if(m.v==='P')return(m.feeRate??0.01)*p*(1-p);if(m.v==='U')return(m.feeRate||cfg.pusRate)*p*(1-p);return(m.feeRate||0)*p*(1-p)}
-function makerFee(m,p,C){C=Math.max(1,C||100);return m.v==='K'&&cfg.kMaker>0?rUp(cfg.kMaker*C*p*(1-p))/C:0}
+const venueX=()=>cfg.venue==='coinbase'?1+(+cfg.cbMark||0):1;   // Coinbase adds its own (unpublished) markup on Kalshi's fee
+function feeFor(m,p,C){C=Math.max(1,C||100);if(m.v==='K')return rUp(cfg.kFee*venueX()*C*p*(1-p))/C;if(m.v==='P')return(m.feeRate??0.01)*p*(1-p);if(m.v==='U')return(m.feeRate||cfg.pusRate)*p*(1-p);return(m.feeRate||0)*p*(1-p)}
+function makerFee(m,p,C){C=Math.max(1,C||100);return m.v==='K'&&cfg.kMaker>0?rUp(cfg.kMaker*venueX()*C*p*(1-p))/C:0}
 const makerPrice=(b,a)=>a-b>0.0101?Math.round((b+0.01)*100)/100:b;
 
 /* ================= spot composite (settlement-index proxy) ================= */
@@ -433,12 +402,12 @@ function loadMan(){MAN=MAN.filter(x=>x.close>Date.now()-3600000);store.set('fl.m
 const saveMan=()=>{MAN=[...MK.values()].filter(m=>m.man);store.set('fl.man',MAN)};
 
 /* ================= ledger ================= */
-let LED=store.get('fl.led',[]);const LOGGED=new Set(LED.filter(r=>r.k==='c').map(r=>r.id+'@'+r.cp));
+let LED=store.get('fl.led',[]);
 let ledDirty=false;const saveLed=()=>{ledDirty=true};
 setInterval(()=>{if(!ledDirty)return;ledDirty=false;if(LED.length>15000){let drop=LED.length-14000;LED=LED.filter(r=>{if(drop>0&&r.k==='c'&&r.o!=null){drop--;return false}return true})}saveLedNow()},3000);
 // if the phone's storage fills up, drop the oldest settled rows (a quarter at a time) instead of silently losing new ones
 function saveLedNow(){for(let k=0;k<4;k++){if(store.set('fl.led',LED))return true;const st=[];LED.forEach((r,i)=>{if(r.o!=null)st.push(i)});const cut=new Set(st.slice(0,Math.ceil(st.length/4)));LED=LED.filter((r,i)=>!cut.has(i))}return false}
-const trades=()=>LED.filter(r=>r.k==='t');const mtr=()=>trades().filter(r=>!r.strat);const favT=()=>trades().filter(r=>r.strat==='fav');
+const trades=()=>LED.filter(r=>r.k==='t');const mtr=()=>trades().filter(r=>r.strat==='tix');
 const bankroll=()=>cfg.bank+mtr().filter(r=>r.pnl!=null).reduce((s,r)=>s+r.pnl,0);
 const todayPnl=()=>{const d=etDay(Date.now());return mtr().filter(r=>r.pnl!=null&&etDay(r.cl)===d).reduce((s,r)=>s+r.pnl,0)};
 function lossStreak(){const t=mtr().filter(r=>r.pnl!=null).sort((x,y)=>y.cl-x.cl);let n=0;for(const r of t){if(r.pnl<0)n++;else break}return n}
@@ -453,12 +422,6 @@ const sideName=(m,s)=>m.type==='updown'?(s==='YES'?'UP':'DOWN'):s;
 const CPS={'5m':[180],'15m':[600,300,180],'1h':[2700,1800,900,360],'4h':[10800,7200,3600,1200],'1d':[43200,21600,10800,3600]};
 const WIN={'5m':null,'15m':[120,720],'1h':[300,3000],'4h':[900,12000],'1d':[3600,86400]};
 const winTxt={'15m':'2–12 min left','1h':'5–50 min left','4h':'15–200 min left','1d':'1–24 h left'};
-function cpLog(R,now){const m=R.m;if(R.q==null||m.man)return;for(const cp of CPS[m.tf]||[]){const key=m.id+'@'+cp;if(LOGGED.has(key))continue;
- if(R.tau<=cp&&R.tau>cp-90){LOGGED.add(key);LED.push({k:'c',id:m.id,v:m.v,a:m.asset,tf:m.tf,sl:m.slug||m.ticker||'',cl:m.close,cp,t:now,mid:R.mid,P:R.P,q:R.q,sd:R.side,e:R.edge,call:R.call,r:R.reason,o:null,ds:desc(m)});saveLed()}}}
-function autoEnter(R,live){if(!/ENTRY/.test(R.call))return;const m=R.m;if(trades().some(r=>r.id===m.id&&r.o==null))return;
- if(!live&&m.v==='K'&&!m.man){const pk='model|'+m.id;if(PEND[pk])return;PEND[pk]=1;liveBook(m.id).then(m2=>{if(!m2){missNote('model',m.id,'no live order book');return}const R2=evaluate(m2,Date.now());if(/ENTRY/.test(R2.call)&&R2.side===R.side)autoEnter(R2,1);else missNote('model',m.id,'gone on the live book')}).finally(()=>{delete PEND[pk]});return}
- LED.push({k:'t',id:m.id,v:m.v,a:m.asset,tf:m.tf,sl:m.slug||m.ticker||'',cl:m.close,t:Date.now(),sd:R.side,px:R.price,fee:R.fee,cost:R.cost,C:R.C,q:R.q,P:R.P,mid:R.mid,e:R.edge,qs:R.qs,call:R.call,o:null,pnl:null,ds:desc(m),man:!!m.man});saveLed();
- try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}toast(`${R.call}: ${sideName(m,R.side)} ${desc(m)} @ ${c1(R.price)} · edge ${c1(R.edge)}`)}
 function setOutcome(id,o){for(const r of LED)if(r.id===id&&r.o==null){r.o=o;if(r.k==='t'){const win=r.sd==='YES'?o:1-o;r.pnl=r.C*(win-r.px)-r.C*r.fee}}saveLed()}
 async function resolveAll(){const now=Date.now();const pend=LED.filter(r=>r.o==null&&r.cl<now-20000);if(!pend.length)return;
  const ps=[...new Set(pend.filter(r=>r.v==='P'&&r.sl).map(r=>r.sl))];
@@ -467,15 +430,7 @@ async function resolveAll(){const now=Date.now();const pend=LED.filter(r=>r.o==n
  if(cfg.worker){const ks=[...new Set(pend.filter(r=>r.v==='K'&&!r.man&&r.sl).map(r=>r.sl))];
   for(let i=0;i<ks.length;i+=20){try{const d=await kget('/markets?tickers='+ks.slice(i,i+20).join(','));for(const m of d.markets||[])if(m.result==='yes'||m.result==='no')setOutcome('K:'+m.ticker,m.result==='yes'?1:0)}catch(e){}}}}
 
-/* calibration gate */
-function calRows(v,tf){return LED.filter(r=>r.k==='c'&&r.o!=null&&r.mid!=null&&r.q!=null&&(!v||r.v===v)&&(!tf||r.tf===tf))}
-function stats(rows){let bq=0,bm=0,lq=0,lm=0;for(const r of rows){bq+=(r.q-r.o)**2;bm+=(r.mid-r.o)**2;lq-=Math.log(clamp(r.o?r.q:1-r.q,1e-4,1));lm-=Math.log(clamp(r.o?r.mid:1-r.mid,1e-4,1))}const n=rows.length||1;return{n:rows.length,bq:bq/n,bm:bm/n,lq:lq/n,lm:lm/n}}
-function bootCI(groups,B=600){const arr=Object.values(groups).filter(g=>g.length);if(arr.length<2)return null;const res=[];
- for(let b=0;b<B;b++){let s=0,c=0;for(let i=0;i<arr.length;i++){const d=arr[(Math.random()*arr.length)|0];for(const x of d){s+=x;c++}}res.push(s/c)}res.sort((x,y)=>x-y);return[res[Math.floor(B*.05)],res[Math.floor(B*.95)]]}
-const byDay=(rows,f)=>{const g={};for(const r of rows){const k=r.day||etDay(r.t||r.cl);(g[k]=g[k]||[]).push(f(r))}return g};
-let GATE={};
-function computeGate(){const G={};for(const v of['K','P'])for(const tf of['15m','1h','4h']){const rows=calRows(v,tf);if(!rows.length)continue;const s=stats(rows);const ci=rows.length>=50?bootCI(byDay(rows,r=>(r.q-r.o)**2-(r.mid-r.o)**2)):null;G[v+'|'+tf]={...s,ci,pass:rows.length>=500&&ci&&ci[1]<0}}GATE=G}
-const gateOk=m=>!!(GATE[m.v+'|'+m.tf]?.pass);
+const gateOk=()=>false;
 
 /* ================= evaluate one market ================= */
 function evaluate(m,now){const a=m.asset,R={m,reasons:[]};const S=comp(a),vb=VOL[a]?.base;R.tau=(m.close-now)/1000;
@@ -514,172 +469,35 @@ function evaluate(m,now){const a=m.asset,R={m,reasons:[]};const S=comp(a),vb=VOL
  R.call=rs.length?'NO TRADE':m.v==='P'?'REF ENTRY':gateOk(m)?'ENTRY':'PAPER ENTRY';R.reason=rs[0]||(R.call==='ENTRY'?'all rules pass · calibration proven':m.v==='P'?'all rules pass · reference venue (not for US users)':'all rules pass · not yet proven, paper only');
  return R}
 
-/* ================= render: signals ================= */
-let FILT='all';const OPEN=new Set();
-const FILTERS=[['all','All'],['entry','Entries'],['15m','15m'],['1h','1h'],['4h','4h'],['1d','Daily'],['5m','5m'],['K','Kalshi'],['P','Poly'],['BTC','BTC'],['ETH','ETH'],['SOL','SOL'],['XRP','XRP']];
-function renderFilters(){$('#filt').innerHTML=FILTERS.filter(([k])=>!AS[k]||cfg.assets[k]).map(([k,l])=>`<button data-f="${k}" class="${FILT===k?'on':''}">${l}</button>`).join('');$$('#filt button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;renderFilters();render()})}
+/* ================= render ================= */
 const callCls=c=>c==='ENTRY'?'ENTRY':c==='PAPER ENTRY'||c==='HOLDING'?'PAPER':c==='REF ENTRY'?'REF':c==='WAIT'?'WAIT':'NO';
 let LAST=[];
-function render(){const now=Date.now();let res=[];
- for(const m of MK.values()){if(!cfg.assets[m.asset]||m.close<=now-5000)continue;const R=evaluate(m,now);res.push(R);if(!m.favOnly){cpLog(R,now);autoEnter(R)}histPush(R,now)}
- LAST=res;renderHeader();try{favRun(now)}catch(e){}try{dfRun(now)}catch(e){}try{echoRun(now)}catch(e){}try{scExits(now);scRun(now,res)}catch(e){try{console.log('strategies',e)}catch(x){}}const resAll=res;res=res.filter(R=>!R.m.favOnly);
- const f=FILT;const shown=res.filter(R=>f==='all'||(f==='entry'?/ENTRY/.test(R.call):TFS[f]?R.m.tf===f:AS[f]?R.m.asset===f:R.m.v===f||(f==='P'&&R.m.v==='U')));
- const ord={ENTRY:0,'PAPER ENTRY':1,'REF ENTRY':2,HOLDING:3,'NO TRADE':4,WAIT:5};const bad=R=>R.reasons.some(x=>/stale|too far apart|display only/.test(x));shown.sort((a,b)=>(ord[a.call]-ord[b.call])||(bad(a)-bad(b))||(a.reasons.length-b.reasons.length)||((b.edge??-9)-(a.edge??-9)));
- const nE=res.filter(R=>/ENTRY/.test(R.call)).length;const rc={};res.filter(R=>R.call==='NO TRADE').forEach(R=>{const k=R.reason.split(/[\d(:]/)[0].replace(/[\s·-]+$/,'').trim();rc[k]=(rc[k]||0)+1});
- const top=Object.entries(rc).sort((a,b)=>b[1]-a[1])[0];
- $('#sumLine').textContent=`${res.length} markets · ${nE} entr${nE===1?'y':'ies'}${top?` · most common block: ${top[0]}`:''}`;
- $('#list').innerHTML=shown.length?shown.map(cardHTML).join(''):'<div class="card muted">No markets loaded yet. Prices and markets appear within a few seconds.</div>';
- $$('#list .sig').forEach(el=>el.onclick=e=>{if(e.target.closest('a,button'))return;const id=el.dataset.id;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);render()});histGC(now);drawChart();try{labRender()}catch(e){}}
-function cardHTML(R){const m=R.m;const cc=callCls(R.call);const vn={K:m.man?'KALSHI·MANUAL':'KALSHI',P:'POLY·REF',U:'POLY US',O:'MANUAL'}[m.v];
- const callTxt=R.call==='WAIT'?'WAIT':R.call==='HOLDING'?'HOLDING (paper)':/ENTRY/.test(R.call)?`${R.call} · BUY ${sideName(m,R.side)} @ ${c1(R.price)} · edge +${c1(R.edge)} · ${R.C} × = ${usd(R.C*R.cost)}`:`NO TRADE${R.edge!=null&&!R.reasons.some(x=>/stale|too far apart/.test(x))?` · best ${sideName(m,R.side)} edge ${R.edge>=0?'+':''}${c1(R.edge)}`:''}`;
- let det='';if(OPEN.has(m.id)&&R.q!=null){const sd=Math.sqrt(fwdVar(m.asset,Date.now(),m.close,R.w,VOL[m.asset].base,cfg.events));
-  det=`<div class="det">Coin now <b>${fmtP(R.S)}</b> (${nSrc(m.asset)} exchanges) · expected move to close ±<b>${(sd*100).toFixed(2)}%</b><br>
-  Volatility: realized${R.w>0?` + ${Math.round(R.w*100)}% options-implied (${IV[m.asset].iv.toFixed(0)}%)`:' only (no options data)'} · settles on ${m.A?m.A+'-sec average':'single print'} · basis ${m.basis} bp<br>
-  Strike: <b>${m.type==='range'?fmtP(m.L)+'–'+fmtP(m.U):fmtP(m.K)}</b> ${m.kEst?'<span class="am">(estimated, add the proxy for exact)</span>':'<span class="ok">(exact)</span>'}<br>
-  Book: YES ${c1(m.yesBid)}/${c1(m.yesAsk)} · NO ${c1(m.noBid)}/${c1(m.noAsk)} · ${m.depth?`depth YES ${Math.floor(m.depth.YES)} / NO ${Math.floor(m.depth.NO)}`:'depth n/a'}<br>
-  Fair range (vol ×0.8 to ×1.25): <b>${pctS(R.qlo)}–${pctS(R.qhi)}</b><br>
-  ${R.side?`Fee ${c1(R.fee)}/contract · all-in cost ${c1(R.cost)} · Kelly ${(R.f*100).toFixed(1)}% → stake ${usd(R.stake)}`:''}<br>
-  ${R.reasons.length?'<span class="bad">✗ '+R.reasons.map(esc).join('<br>✗ ')+'</span>':'<span class="ok">✓ every rule passes</span>'}${R.note?'<br><span class="am">'+esc(R.note)+'</span>':''}<br>
-  ${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Open on ${m.v==='K'?'Kalshi':'Polymarket'} ↗</a>`:''}${m.man?` · <button class="btn sm alt" data-rm="${esc(m.id)}">Remove</button>`:''}</div>`}
- return `<div class="sig ${cc==='NO'||cc==='WAIT'?'':cc}" data-id="${esc(m.id)}"><div class="top"><div><span class="ven ${m.v}">${vn}</span><b>${esc(desc(m))}</b><div class="muted">closes ${etT(m.close)}</div></div><div class="tl">${left(R.tau)}<button class="cbtn" data-chart="${esc(m.id)}" aria-label="Chart">📈</button></div></div>
- ${R.q!=null?`<div class="nums"><div class="num"><span>Market ${m.type==='updown'?'UP':'YES'}</span><b>${pctS(R.mid)}</b></div><div class="num"><span>Model</span><b style="color:var(--vio)">${pctS(R.P)}</b></div><div class="num"><span>Fair</span><b>${pctS(R.q)}</b></div></div>`:''}
- <div class="call ${cc}">${esc(callTxt)}</div><div class="why">${esc(R.reason||'')}</div>${det}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;MK.delete(b.dataset.rm);saveMan();renderMan();render()});
-function renderEvid(){const EV=store.get('fl.ev',{});const ks=Object.keys(EV);if(!ks.length){$('#evid').innerHTML='<div class="warn">No backtest run yet. Run one from <b>Settings → Backtester</b> before trusting any model entry. Research baseline: no public model beats these markets after fees.</div>';return}
- $('#evid').innerHTML='<div class="card" style="padding:10px"><h3 style="margin-top:0">Evidence so far (backtests)</h3>'+ks.sort((a,b)=>EV[b].t-EV[a].t).slice(0,4).map(k=>{const e=EV[k];const[v,a,tf]=k.split('|');const good=e.lo!=null&&e.lo>0;return`<div class="mono" style="font-size:12px">${v==='K'?'Kalshi':'Poly'} ${a} ${tf}: <b class="${good?'ok':'bad'}">${e.n?(e.pc>=0?'+':'')+(e.pc*100).toFixed(2)+'¢/contract':'no trades'}</b>${e.lo!=null?` (CI ${(e.lo*100).toFixed(1)} to ${(e.hi*100).toFixed(1)})`:''} · ${good?'edge holding':'no proven edge: paper only'}</div>`}).join('')+'</div>'}
-function renderHeader(){const now=Date.now();renderEvid();
- $('#strip').innerHTML=act().map(a=>{const p=comp(a),v=VOL[a];const sd=v&&v.base?Math.sqrt(fwdVar(a,now,now+3600000,ivRate(a)!=null?cfg.wivShort:0,v.base,cfg.events)):null;
-  return `<div class="chip"><i>${a}</i><b>${p?fmtP(p):'…'}</b><i>1h ±${sd?(sd*100).toFixed(2)+'%':'…'} · IV ${IV[a]?IV[a].iv.toFixed(0)+'%':'–'}</i><br><i>${nSrc(a)} feeds · ${spotAge(a)<1e11?Math.round(spotAge(a)/1000)+'s':'–'}</i></div>`}).join('');
- const b=bankroll();$('#kBank').textContent=usd(b);$('#kBank').style.color=b>=cfg.bank?'var(--lime)':'var(--cor)';
- const d=todayPnl();$('#kDay').textContent=(d>=0?'+':'')+usd(d);$('#kDay').style.color=d>=0?'var(--lime)':'var(--cor)';
- $('#kOpen').textContent=mtr().filter(r=>r.o==null).length;
- $('#kalshiNote').innerHTML=!cfg.worker&&cfg.showKalshi?`<div class="warn">Kalshi markets (the ones you can trade) need the free proxy. <a href="#" id="goSet">Set it up in Settings</a> (10 min), or type Kalshi prices into <b>Settings → Manual price checker</b>. Polymarket intl is shown as reference.</div>`:'';
- const g=$('#goSet');if(g)g.onclick=e=>{e.preventDefault();tab('set')}}
+function render(){const now=Date.now();const res=[];
+ for(const m of MK.values()){if(!cfg.assets[m.asset]||m.close<=now-5000||m.v!=='K')continue;const R=evaluate(m,now);res.push(R);histPush(R,now)}
+ LAST=res;renderHeader();try{scExits(now)}catch(e){}try{vtTick(now)}catch(e){}histGC(now);drawChart();try{volRender(now)}catch(e){}if(!$('#t-led').hidden)try{renderLed()}catch(e){}}
+function renderHeader(){const now=Date.now();
+ $('#strip').innerHTML=act().filter(a=>a==='BTC'||a==='ETH').map(a=>{const p=comp(a),v=VOL[a];const sd=v&&v.base?Math.sqrt(fwdVar(a,now,now+3600000,ivRate(a)!=null?cfg.wivShort:0,v.base,cfg.events)):null;
+  return `<div class="chip"><i>${a}</i><b>${p?fmtP(p):'…'}</b><i>next hour ±${sd?(sd*100).toFixed(2)+'%':'…'} typical</i><br><i>updated ${spotAge(a)<1e11?Math.round(spotAge(a)/1000)+'s ago':'–'}</i></div>`}).join('');
+ $('#kalshiNote').innerHTML=!cfg.worker||!cfg.showKalshi?`<div class="warn">To see live contract prices, set up the free read-only Kalshi connection in <a href="#" data-go="set">Settings</a> (about 10 minutes, one time). Coinbase's prediction markets use these same Kalshi contracts.</div>`:''}
 
-/* ================= manual ================= */
-$('#mT').onchange=()=>{const r=$('#mT').value==='range';$('#mK2').hidden=!r;$('#mK').parentElement.hidden=r};
-function nextClose(hhmm){const[h,mi]=hhmm.split(':').map(Number);const d=new Date();d.setHours(h,mi,0,0);if(d.getTime()<Date.now()-30000)d.setDate(d.getDate()+1);return d.getTime()}
-$('#mGo').onclick=()=>{const v=$('#mV').value,type=$('#mT').value,tf=$('#mTf').value;const cl=$('#mC').value;if(!cl){alert('Enter the closing time');return}
- const yb=parseFloat($('#mYb').value)/100,ya=parseFloat($('#mYa').value)/100;if(!(ya>0&&ya<1&&yb>0&&yb<=ya)){alert('Enter the YES bid and ask in cents, e.g. 54 and 56');return}
- const close=nextClose(cl);const m={id:'M:'+Date.now(),man:true,v,asset:$('#mA').value,tf,type,K:parseFloat($('#mK').value)||null,L:parseFloat($('#mL').value)||null,U:parseFloat($('#mU').value)||null,
-  open:close-TFS[tf]*1000,close,A:+$('#mAv').value,basis:v==='P'?cfg.bCl:cfg.bBrti,yesBid:yb,yesAsk:ya,noBid:1-ya,noAsk:1-yb,bt:Date.now(),feeRate:v==='U'?(parseFloat($('#mF').value)||cfg.pusRate):v==='O'?(parseFloat($('#mF').value)||0):v==='P'?(($('#mA').value==='BTC'&&(tf==='15m'||tf==='5m'))?0.05:0.01):null,minSize:1,depth:{t:9e15,YES:1e9,NO:1e9}};
- if(type!=='range'&&!m.K){alert('Enter the strike / price to beat');return}if(type==='range'&&!(m.L&&m.U)){alert('Enter the range low and high');return}
- MK.set(m.id,m);saveMan();renderMan();render();const R=evaluate(m,Date.now());$('#mOut').innerHTML=cardHTML(R)};
-function renderMan(){const ms=[...MK.values()].filter(m=>m.man);
- $('#mList').innerHTML=ms.length?ms.map(m=>`<div class="sig" style="cursor:default"><div class="top"><div><span class="ven ${m.v}">${{K:'KALSHI',U:'POLY US',P:'POLY',O:'OTHER'}[m.v]}</span><b>${esc(desc(m))}</b><div class="muted">closes ${etT(m.close)} · prices typed ${Math.round((Date.now()-m.bt)/1000)}s ago</div></div></div>
-  <div class="g3"><div><label>YES bid ¢</label><input id="ub-${m.id}" value="${(m.yesBid*100).toFixed(1)}" inputmode="decimal"></div><div><label>YES ask ¢</label><input id="ua-${m.id}" value="${(m.yesAsk*100).toFixed(1)}" inputmode="decimal"></div><div><label>&nbsp;</label><button class="btn sm" data-up="${m.id}" style="width:100%">Update</button></div></div>
-  <div class="row"><button class="btn sm alt" data-rm="${m.id}">Remove</button></div></div>`).join(''):'None yet.';
- $$('[data-up]').forEach(b=>b.onclick=()=>{const m=MK.get(b.dataset.up);const yb=parseFloat(document.getElementById('ub-'+m.id).value)/100,ya=parseFloat(document.getElementById('ua-'+m.id).value)/100;
-  if(ya>0&&ya<1&&yb>0&&yb<=ya){Object.assign(m,{yesBid:yb,yesAsk:ya,noBid:1-ya,noAsk:1-yb,bt:Date.now()});saveMan();renderMan();render();toast('Prices updated')}})}
-
-/* ================= ledger UI ================= */
-function relChart(rows){const cv=$('#rel'),x=cv.getContext('2d');const W=cv.width,H=cv.height,P=40;x.clearRect(0,0,W,H);
- x.strokeStyle='#222b38';x.lineWidth=1;for(let i=0;i<=10;i+=2){const gx=P+(W-2*P)*i/10,gy=H-P-(H-2*P)*i/10;x.beginPath();x.moveTo(gx,P);x.lineTo(gx,H-P);x.stroke();x.beginPath();x.moveTo(P,gy);x.lineTo(W-P,gy);x.stroke();
-  x.fillStyle='#8a97ab';x.font='18px monospace';x.fillText((i*10)+'',gx-10,H-P+22);x.fillText((i*10)+'',6,gy+6)}
- x.setLineDash([6,6]);x.strokeStyle='#8a97ab';x.beginPath();x.moveTo(P,H-P);x.lineTo(W-P,P);x.stroke();x.setLineDash([]);
- for(const[key,col]of[['mid','#8a97ab'],['q','#a3e635']]){const b=Array.from({length:10},()=>({n:0,s:0,o:0}));for(const r of rows){const i=Math.min(9,Math.floor(r[key]*10));b[i].n++;b[i].s+=r[key];b[i].o+=r.o}
-  x.fillStyle=col;for(const k of b){if(!k.n)continue;const px=P+(W-2*P)*(k.s/k.n),py=H-P-(H-2*P)*(k.o/k.n);x.beginPath();x.arc(px,py,Math.min(16,3+Math.sqrt(k.n)),0,7);x.globalAlpha=.75;x.fill();x.globalAlpha=1}}}
-function renderLed(){const rows=calRows();const seg=[['K','Kalshi'],['P','Poly']].flatMap(([v,vn])=>['15m','1h','4h'].map(tf=>({v,vn,tf,g:GATE[v+'|'+tf]}))).filter(x=>x.g);
- $('#calTable').innerHTML=seg.length?`<table><tr><th>Venue</th><th>n</th><th>Brier fair</th><th>Brier mkt</th><th>Δ (90% CI)</th><th>Gate</th></tr>${seg.map(x=>`<tr><td>${x.vn} ${x.tf}</td><td>${x.g.n}</td><td>${x.g.bq.toFixed(4)}</td><td>${x.g.bm.toFixed(4)}</td><td class="${x.g.bq<x.g.bm?'ok':'bad'}">${(x.g.bq-x.g.bm>=0?'+':'')+(x.g.bq-x.g.bm).toFixed(4)}${x.g.ci?`<br><span class="muted">${x.g.ci[0].toFixed(4)} to ${x.g.ci[1].toFixed(4)}</span>`:''}</td><td>${x.g.pass?'<b class="ok">PASS</b>':`<span class="am">${x.g.n<500?(500-x.g.n)+' to go':'not proven'}</span>`}</td></tr>`).join('')}</table>`:'<p class="muted">No graded checkpoints yet. Leave the Signals tab open; markets are logged at checkpoints and graded after they settle.</p>';
- relChart(rows);
- const T=mtr();const res=T.filter(r=>r.pnl!=null);const w=res.filter(r=>r.pnl>0).length;favLedger();const pnl=res.reduce((s,r)=>s+r.pnl,0),cost=res.reduce((s,r)=>s+r.cost*r.C,0);
- const grp=k=>{const g={};for(const r of res){const key=k(r);(g[key]=g[key]||[]).push(r)}return Object.entries(g).map(([key,rs])=>`<tr><td>${key}</td><td>${rs.length}</td><td>${Math.round(rs.filter(r=>r.pnl>0).length/rs.length*100)}%</td><td class="${rs.reduce((s,r)=>s+r.pnl,0)>=0?'ok':'bad'}">${usd(rs.reduce((s,r)=>s+r.pnl,0))}</td><td>${(rs.reduce((s,r)=>s+r.pnl,0)/rs.reduce((s,r)=>s+r.cost*r.C,0)*100).toFixed(1)}%</td></tr>`).join('')};
- const bucketP=r=>r.px<.1?'<10¢':r.px<.3?'10–30¢':r.px<.7?'30–70¢':r.px<.9?'70–90¢':'>90¢';
- $('#trSum').innerHTML=`<div class="kpis"><div class="kpi"><span>Graded</span><b>${res.length}</b></div><div class="kpi"><span>Win rate</span><b>${res.length?Math.round(w/res.length*100)+'%':'–'}</b></div><div class="kpi"><span>ROI</span><b class="${pnl>=0?'ok':'bad'}">${cost?(pnl/cost*100).toFixed(1)+'%':'–'}</b></div></div>
-  ${res.length?`<h3>By timeframe</h3><table><tr><th></th><th>n</th><th>win</th><th>P&amp;L</th><th>ROI</th></tr>${grp(r=>({K:'Kalshi',P:'Poly',U:'PolyUS',O:'Other'}[r.v])+' '+r.tf)}</table><h3>By entry price</h3><table><tr><th></th><th>n</th><th>win</th><th>P&amp;L</th><th>ROI</th></tr>${grp(bucketP)}</table>`:''}`;
- $('#trList').innerHTML=T.length?'<h3>Recent</h3>'+T.slice(-40).reverse().map(r=>`<div class="sig" style="cursor:default"><div class="top"><div><span class="ven ${r.v}">${{K:'KALSHI',P:'POLY·REF',U:'POLY US',O:'OTHER'}[r.v]}</span><b>${esc(r.ds)}</b><div class="muted">${new Date(r.t).toLocaleString()} · ${r.sd==='YES'?'YES/UP':'NO/DOWN'} ${r.C}× @ ${c1(r.px)} · fair ${pctS(r.qs??(r.sd==='YES'?r.q:1-r.q))} · edge ${c1(r.e)}</div></div><div class="tl ${r.pnl==null?'':r.pnl>=0?'ok':'bad'}">${r.pnl==null?'open':(r.pnl>=0?'+':'')+usd(r.pnl)}</div></div>
-  ${r.o==null&&r.man&&r.cl<Date.now()?`<div class="row"><button class="btn sm" data-res="${r.t}" data-o="1">YES/UP won</button><button class="btn sm alt" data-res="${r.t}" data-o="0">NO/DOWN won</button></div>`:''}</div>`).join(''):'<p class="muted">No paper entries yet. That is normal: the rules are strict on purpose.</p>';
- $$('[data-res]').forEach(b=>b.onclick=()=>{const r=LED.find(x=>x.k==='t'&&String(x.t)===b.dataset.res);if(r){setOutcome(r.id,+b.dataset.o);renderLed()}})}
-$('#lCsv').onclick=()=>{const cols=['k','strat','t','v','a','tf','sl','ds','cl','cp','sd','px','fee','cost','C','mid','P','q','e','call','r','o','pnl','tp','slx','te','xp','xt','xr','xfee'];
- const head='kind,strategy,time,venue,coin,timeframe,market,description,close,checkpoint_sec,side,price,fee,cost,contracts,market_mid,model_p,fair_q,edge,call,reason,outcome,pnl,target,stop,time_stop,exit_price,exit_time,exit_reason,exit_fee';
- const body=LED.map(r=>cols.map(c=>{let v=r[c];if((c==='t'||c==='cl'||c==='te'||c==='xt')&&v)v=new Date(v).toISOString();if(c==='k')v=v==='t'?'paper_trade':'checkpoint';return'"'+String(v??'').replace(/"/g,'""')+'"'}).join(','));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+'\n'+body.join('\n')],{type:'text/csv'}));a.download='fairline-ledger.csv';a.click()};
-$('#lReset').onclick=()=>{if(!confirm('Delete every logged checkpoint and paper trade?'))return;LED=[];LOGGED.clear();store.set('fl.led',[]);computeGate();renderLed()};
-$('#lMC').onclick=()=>{const T=mtr().filter(r=>r.pnl!=null).map(r=>({day:etDay(r.cl),qs:r.qs??(r.sd==='YES'?r.q:1-r.q),cost:r.cost,win:(r.sd==='YES'?r.o:1-r.o)}));$('#lMCout').innerHTML=mcHTML(T)};
-
-/* ================= Monte Carlo ================= */
-function monteCarlo(T,stress){const days={};for(const t of T)(days[t.day]=days[t.day]||[]).push(t);const D=Object.values(days);const P=10000,N=500;const ends=[];let dd30=0,below=0;
- for(let p=0;p<P;p++){let bank=1,peak=1,mdd=0,i=0;while(i<N){const d=D[(Math.random()*D.length)|0];for(const t of d){if(i>=N)break;i++;const f=Math.max(0,(t.qs-t.cost)/(1-t.cost));const stake=bank*Math.min(cfg.kelly*f,cfg.cap);if(stake<=0)continue;
-  let pnl=stake/t.cost*(t.win-t.cost);if(stress)pnl-=0.5*(t.qs-t.cost)*stake/t.cost;bank+=pnl;if(bank>peak)peak=bank;const dd=1-bank/peak;if(dd>mdd)mdd=dd;if(bank<=0.0001){bank=0.0001;break}}}
-  ends.push(bank);if(mdd>0.3)dd30++;if(bank<1)below++}
- ends.sort((x,y)=>x-y);return{med:ends[P/2|0],p5:ends[P*0.05|0],p95:ends[P*0.95|0],dd30:dd30/P,below:below/P}}
-function mcHTML(T){if(T.length<20)return`<div class="warn">Need at least 20 graded trades to simulate (have ${T.length}).</div>`;const nd=new Set(T.map(t=>t.day)).size;const few=nd<3?`<div class="warn">Trades come from only ${nd} day${nd>1?'s':''}, so the paths can't show a real range of outcomes. Run more days.</div>`:'';
- const a=monteCarlo(T,false),b=monteCarlo(T,true);const row=(n,r)=>`<tr><td>${n}</td><td>${(r.med*100-100).toFixed(1)}%</td><td>${(r.p5*100-100).toFixed(1)}%</td><td>${(r.p95*100-100).toFixed(1)}%</td><td>${Math.round(r.dd30*100)}%</td><td>${Math.round(r.below*100)}%</td></tr>`;
- return`<h3>Monte Carlo: 10,000 paths × 500 trades, resampled by day</h3><table><tr><th></th><th>median</th><th>worst 5%</th><th>best 5%</th><th>DD&gt;30%</th><th>lose money</th></tr>${row('As measured',a)}${row('Edge cut 50%',b)}</table><p class="muted">${few}Sizing: ${cfg.kelly}× Kelly, max ${Math.round(cfg.cap*100)}% per trade. "Edge cut 50%" assumes the model is half as good as it looked, which is the usual reality check.</p>`}
-
-/* ================= backtest ================= */
-const bprog=(t,f)=>{$('#bProg').textContent=t;if(f!=null)$('#bBar').style.width=Math.round(f*100)+'%'};
-async function fetchCandles(a,t0,t1,onp){const out=new Map();for(let s=t0;s<t1;s+=300*60000){const e=Math.min(t1,s+300*60000);try{const d=await J(`https://api.exchange.coinbase.com/products/${AS[a].cb}/candles?granularity=60&start=${new Date(s).toISOString()}&end=${new Date(e).toISOString()}`,12000);for(const r of d)out.set(r[0]*1000,[r[0]*1000,r[3],r[2],r[1],r[4]])}catch(x){}onp&&onp((s-t0)/(t1-t0));await sleep(150)}return[...out.values()].sort((x,y)=>x[0]-y[0])}
-async function runBT(){const v=$('#bV').value,a=$('#bA').value,days=+$('#bD').value,hs=(parseFloat($('#bHs').value)||0.5)/100;let tf=$('#bTf').value;
- if(v==='K'){if(!cfg.worker){$('#bOut').innerHTML='<div class="card warn">Kalshi backtests need the proxy (Settings). Polymarket works without it.</div>';return}tf='15m'}
- $('#bGo').disabled=true;$('#bOut').innerHTML='';try{
- bprog('Loading time-of-day volatility profile…',0.02);await loadSeason(a);
- const dur=TFS[tf]*1000,now=Date.now();let end=Math.floor((now-dur-180000)/dur)*dur;const W=[];
- if(v==='P'){
-  if(tf==='4h'){let base=null;for(let k=0;k<4&&!base;k++){const s=Math.floor((now-dur-180000)/3600000)*3600-k*3600;try{const d=await J(`https://gamma-api.polymarket.com/markets?closed=true&slug=${AS[a].pm}-updown-4h-${s}`);if(d.length)base=s*1000}catch(e){}}if(!base)throw new Error('could not find 4h windows');end=base}
-  const starts=[];for(let s=end;s>end-days*86400000;s-=dur)starts.push(s);
-  for(let i=0;i<starts.length;i+=20){bprog(`Finding settled markets ${Math.min(i+20,starts.length)}/${starts.length}…`,0.05+0.15*i/starts.length);
-   try{const d=await J('https://gamma-api.polymarket.com/markets?closed=true&'+starts.slice(i,i+20).map(s=>`slug=${AS[a].pm}-updown-${tf}-${s/1000}`).join('&'),12000);
-    for(const m of d){const op=JSON.parse(m.outcomePrices||'[]');const o=op[0]==='1'?1:op[1]==='1'?0:null;if(o==null)continue;const st=+m.slug.split('-').pop()*1000;
-     W.push({st,cl:Date.parse(m.endDate)||st+dur,o,tok:JSON.parse(m.clobTokenIds)[0],feeRate:m.feeSchedule?.rate??((a==='BTC'&&tf==='15m')?0.05:0.01),A:m.cryptoMarketConfig?.twapLookbackSeconds??60,slug:m.slug})}}catch(e){}await sleep(120)}
-  for(let i=0;i<W.length;i++){const w=W[i];if(i%5===0)bprog(`Price history ${i+1}/${W.length}…`,0.2+0.5*i/W.length);
-   try{const h=await J(`https://clob.polymarket.com/prices-history?market=${w.tok}&startTs=${w.st/1000-60}&endTs=${w.cl/1000}&fidelity=1`,10000);w.h=(h.history||[]).map(x=>[x.t*1000,+x.p])}catch(e){w.h=[]}
-   if(cfg.worker){for(let k=0;k<3&&w.K==null;k++){try{const d=await J(wurl('w',`/api/crypto/crypto-price?symbol=${a}&eventStartTime=${new Date(w.st).toISOString().replace('.000','')}&variant=${PVAR[tf]}&endDate=${new Date(w.cl).toISOString().replace('.000','')}`),6000);if(d.openPrice>0)w.K=d.openPrice}catch(e){await sleep(1500*(k+1))}}}
-   await sleep(cfg.worker?220:120)}
- }else{
-  let cur='';const t0=end-days*86400000;let guard=0;do{const d=await kget(`/markets?series_ticker=${AS[a].kq}&status=settled&limit=200&min_close_ts=${Math.floor(t0/1000)}&max_close_ts=${Math.floor(end/1000)+dur/1000}${cur?'&cursor='+cur:''}`);
-   for(const m of d.markets||[])if(m.result==='yes'||m.result==='no')W.push({st:Date.parse(m.open_time),cl:Date.parse(m.close_time),o:m.result==='yes'?1:0,K:m.floor_strike,ticker:m.ticker,A:60});cur=d.cursor||'';await sleep(300)}while(cur&&++guard<10);
-  W.sort((x,y)=>x.st-y.st);
-  for(let i=0;i<W.length;i++){const w=W[i];if(i%5===0)bprog(`Kalshi minute prices ${i+1}/${W.length}…`,0.2+0.5*i/W.length);
-   try{const d=await kget(`/series/${AS[a].kq}/markets/${w.ticker}/candlesticks?start_ts=${w.st/1000}&end_ts=${w.cl/1000}&period_interval=1`);
-    w.kc=(d.candlesticks||[]).map(c=>[c.end_period_ts*1000,+c.yes_bid?.close_dollars,+c.yes_ask?.close_dollars])}catch(e){w.kc=[]}await sleep(400)}}
- if(W.length<20)throw new Error(`only ${W.length} settled markets found; try more days`);
- W.sort((x,y)=>x.st-y.st);
- const c=await fetchCandles(a,W[0].st-7*3600000,W[W.length-1].cl,f=>bprog('Coin price history…',0.7+0.15*f));
- if(c.length<500)throw new Error('could not load coin price history');
- bprog('Rebuilding fair values at each checkpoint…',0.87);
- const lam=Math.pow(.5,1/60);const base=new Array(c.length).fill(null);let ev=null,acc=[];
- for(let i=1;i<c.length;i++){if(c[i][0]-c[i-1][0]===60000){const r=Math.log(c[i][4]/c[i-1][4]),x=r*r/fac(a,c[i][0]);if(ev==null){acc.push(x);if(acc.length>=30)ev=acc.reduce((s,y)=>s+y,0)/acc.length}else ev=lam*ev+(1-lam)*x}base[i]=ev}
- const idxAt=t=>{let lo=0,hi=c.length-1,ans=-1;while(lo<=hi){const md=(lo+hi)>>1;if(c[md][0]+60000<=t){ans=md;lo=md+1}else hi=md-1}return ans};
- const rows=[];
- for(const w of W){const mm={v,asset:a,type:'updown',close:w.cl,A:w.A,basis:v==='P'?cfg.bCl:cfg.bBrti,K:w.K,kEst:false,feeRate:w.feeRate};
-  if(mm.K==null){const ks=c.find(r=>r[0]===w.st-60000);if(!ks)continue;mm.K=(ks[1]+ks[2]+ks[3]+ks[4])/4;mm.kEst=true}
-  for(const cp of CPS[tf]){const t=w.cl-cp*1000;const i=idxAt(t);if(i<0||base[i]==null||t-c[i][0]>180000)continue;const S=c[i][4];
-   let yb,ya;if(v==='P'){const hh=w.h.filter(x=>x[0]>=t&&x[0]<=t+90000);if(!hh.length)continue;const p=hh[0][1];if(!(p>0.01&&p<0.99))continue;yb=Math.max(0.01,p-hs);ya=Math.min(0.99,p+hs)}
-   else{const k=w.kc.filter(x=>x[0]>=t&&x[0]<=t+90000);if(!k.length)continue;[,yb,ya]=k[0];if(!(yb>0&&ya<1&&ya>=yb))continue}
-   const ctx={a,S,now:t,w:0,base:base[i],ev:[],mKnown:null};const Pk={};for(const k of VKS)Pk[k]=modelP(mm,{...ctx,scale:k*k});
-   rows.push({day:etDay(t),t,cp,win:w.st,mm,Pk,P:Pk[1],mid:(yb+ya)/2,yb,ya,o:w.o})}}
- if(!rows.length)throw new Error('no usable checkpoints');
- const dayList=[...new Set(rows.map(r=>r.day))].sort();if(dayList.length<2)throw new Error('need at least 2 days for out-of-sample testing');
- const anc=(r,wm,k)=>sigm((1-wm)*logit(clamp(r.mid,.005,.995))+wm*logit(r.Pk[k]));
- const ll=(rs,wm,k)=>rs.reduce((s,r)=>{const q=anc(r,wm,k);return s-Math.log(clamp(r.o?q:1-q,1e-4,1))},0);
- const oos=[],tr=[],fits=[];
- for(let d=1;d<dayList.length;d++){const train=rows.filter(r=>r.day<dayList[d]),test=rows.filter(r=>r.day===dayList[d]);let best=0,bk=1,bv=Infinity;for(const k of VKS)for(let wm=0;wm<=0.6001;wm+=0.05){const L=ll(train,wm,k);if(L<bv-1e-9){bv=L;best=Math.round(wm*100)/100;bk=k}}fits.push([dayList[d],best,bk]);
-  const taken=new Set();for(const r of test){const q=anc(r,best,bk);const P=r.Pk[bk];oos.push({...r,q,P});if(taken.has(r.win))continue;
-   const Pu=r.Pk[bk];const sides=[['YES',r.ya,q],['NO',1-r.yb,1-q]].map(([s,p,qs])=>{const fee=feeFor(r.mm,p,100);return{s,p,qs,fee,cost:p+fee,edge:qs-p-fee}}).sort((x,y)=>y.edge-x.edge);const s=sides[0];
-   const thr=s.p<0.1?cfg.lsEdge:cfg.minEdge;if(s.edge<thr||(s.p<0.1&&s.edge/s.cost<cfg.lsPct)||r.ya-r.yb>cfg.maxSpread+1e-9||Math.abs(Pu-r.mid)>cfg.maxDiv)continue;
-   taken.add(r.win);const win=s.s==='YES'?r.o:1-r.o;tr.push({day:r.day,qs:s.qs,cost:s.cost,win,pnl:win-s.cost,edge:s.edge,px:s.p,side:s.s,cp:r.cp,mside:s.s==='YES'?r.mid:1-r.mid})}}
- const S1=stats(oos);const ci=bootCI(byDay(oos,r=>(r.q-r.o)**2-(r.mid-r.o)**2),1000);
- const pc=tr.length?tr.reduce((s,x)=>s+x.pnl,0)/tr.length:0;const pci=tr.length>=10?bootCI(byDay(tr,x=>x.pnl),1000):null;
- const sh=tr.length?tr.reduce((s,x)=>s+x.mside-x.cost,0)/tr.length:0;const pred=tr.length?tr.reduce((s,x)=>s+x.edge,0)/tr.length:0;
- const wr=tr.length?tr.filter(x=>x.win).length/tr.length:0;BT_TR=tr;
- const EV=store.get('fl.ev',{});EV[`${v}|${a}|${tf}`]={t:Date.now(),n:tr.length,pc,lo:pci?pci[0]:null,hi:pci?pci[1]:null,dB:S1.bq-S1.bm,ciB:ci};store.set('fl.ev',EV);
- $('#bOut').innerHTML=`<div class="card"><h2>Out-of-sample results · ${v==='P'?'Polymarket':'Kalshi'} ${a} ${tf}</h2>
-  <div class="muted">${W.length} settled markets · ${rows.length} checkpoints · ${oos.length} graded out-of-sample (days ${dayList.slice(1).join(', ')}) · strike ${(()=>{const n=rows.filter(r=>r.mm.kEst).length;return n?`<span class="am">estimated on ${Math.round(n/rows.length*100)}% of checkpoints</span>`:'<span class="ok">exact</span>'})()} · market price taken at or after each checkpoint (no timing head start) · ${v==='P'?`Polymarket spread assumed ${c1(2*hs)}`:'real Kalshi bid/ask'} · implied vol not used (no history)</div>
-  <h3>Does fair value beat the market price?</h3>
-  <table><tr><th></th><th>Brier</th><th>Log loss</th></tr><tr><td>Fair value</td><td>${S1.bq.toFixed(4)}</td><td>${S1.lq.toFixed(4)}</td></tr><tr><td>Market price</td><td>${S1.bm.toFixed(4)}</td><td>${S1.lm.toFixed(4)}</td></tr>
-  <tr><td>Δ (fair − market)</td><td class="${S1.bq<S1.bm?'ok':'bad'}">${(S1.bq-S1.bm>=0?'+':'')+(S1.bq-S1.bm).toFixed(5)}</td><td class="${S1.lq<S1.lm?'ok':'bad'}">${(S1.lq-S1.lm>=0?'+':'')+(S1.lq-S1.lm).toFixed(5)}</td></tr></table>
-  <p class="muted">90% CI for Δ Brier (by day): ${ci?ci[0].toFixed(5)+' to '+ci[1].toFixed(5):'n/a'}. ${ci&&ci[1]<0?'<b class="ok">Fair value beat the market.</b>':'<b class="am">Not proven better than the market.</b>'} Fitted on earlier days only (model weight / volatility multiplier): ${fits.map(f=>f[1].toFixed(2)+' / '+f[2]+'×').join(', ')}.</p>
-  <h3>Entries the rules would have taken</h3>
-  <div class="kpis"><div class="kpi"><span>Trades</span><b>${tr.length}</b></div><div class="kpi"><span>Win rate</span><b>${tr.length?Math.round(wr*100)+'%':'–'}</b></div><div class="kpi"><span>¢ per contract</span><b class="${pc>=0?'ok':'bad'}">${tr.length?(pc>=0?'+':'')+(pc*100).toFixed(2):'–'}</b></div></div>
-  <p class="muted">${pci?`90% CI per contract: ${(pci[0]*100).toFixed(2)}¢ to ${(pci[1]*100).toFixed(2)}¢. `:''}The model promised ${tr.length?'+'+(pred*100).toFixed(2)+'¢':'n/a'} per contract. If the market price had been exactly right, these trades would average ${tr.length?(sh*100).toFixed(2)+'¢':'n/a'} (the cost of crossing the spread plus fees). Real edge = the actual result beating that line. Market-price-only control: 0 trades, because the market price can never beat itself after fees.</p>
-  ${tr.length?`<table><tr><th>Entry price</th><th>n</th><th>win</th><th>¢/contract</th></tr>${[['<10¢',x=>x.px<.1],['10–30¢',x=>x.px>=.1&&x.px<.3],['30–70¢',x=>x.px>=.3&&x.px<.7],['70–90¢',x=>x.px>=.7&&x.px<.9],['>90¢',x=>x.px>=.9]].map(([n,f])=>{const g=tr.filter(f);return g.length?`<tr><td>${n}</td><td>${g.length}</td><td>${Math.round(g.filter(x=>x.win).length/g.length*100)}%</td><td class="${g.reduce((s,x)=>s+x.pnl,0)>=0?'ok':'bad'}">${(g.reduce((s,x)=>s+x.pnl,0)/g.length*100).toFixed(2)}</td></tr>`:''}).join('')}</table>`:''}
-  <div class="row"><button class="btn alt" id="bMC">Monte Carlo on these trades</button></div><div id="bMCout"></div>
-  <p class="muted">Honest read: a few days is a small sample. Trust it only when the confidence ranges sit fully above zero across several runs and coins.</p></div>`;
- $('#bMC').onclick=()=>{$('#bMCout').innerHTML=mcHTML(BT_TR.map(x=>({day:x.day,qs:x.qs,cost:x.cost,win:x.win})))};
- bprog('Done.',1)}catch(e){console.error('BT',e&&e.stack);bprog('Stopped: '+e.message,0);$('#bOut').innerHTML=`<div class="card warn">Backtest stopped: ${esc(e.message)}</div>`}finally{$('#bGo').disabled=false}}
-const VKS=[0.8,1,1.25,1.5,2];let BT_TR=[];$('#bGo').onclick=runBT;
-$('#bV').onchange=()=>{if($('#bV').value==='K')$('#bTf').value='15m'};
+/* ================= My trades ================= */
+const XR={target:'target hit',stop:'stop hit',time:'time stop',manual:'you sold'};
+function renderLed(){const T=mtr(),S=T.filter(r=>r.pnl!=null),open=T.filter(r=>r.o==null),now=Date.now();
+ const pnl=S.reduce((s,r)=>s+r.pnl,0),spent=S.reduce((s,r)=>s+r.cost*r.C,0),ret=S.map(r=>r.pnl/(r.cost*r.C)),won=ret.filter(x=>x>0),lost=ret.filter(x=>x<=0);
+ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,pc=x=>x==null?'–':(x>=0?'+':'−')+Math.abs(x*100).toFixed(1)+'%';
+ const d=etDay(now),today=S.filter(r=>etDay(r.xt||r.cl)===d).reduce((s,r)=>s+r.pnl,0),bank=cfg.bank+pnl;
+ const why={};for(const r of S){const k=r.xr?XR[r.xr]||r.xr:'held to the end';(why[k]=why[k]||[]).push(r.pnl/(r.cost*r.C))}
+ $('#trSum').innerHTML=`<div class="kpis" style="margin-top:8px"><div class="kpi"><span>Practice bank</span><b class="${bank>=cfg.bank?'ok':'bad'}">${usd(bank)}</b></div><div class="kpi"><span>Today</span><b class="${today>=0?'ok':'bad'}">${(today>=0?'+':'')+usd(today)}</b></div><div class="kpi"><span>Open now</span><b>${open.length}</b></div></div>
+ <div class="kpis" style="margin-top:6px"><div class="kpi"><span>Closed trades</span><b>${S.length}</b></div><div class="kpi"><span>Won</span><b>${S.length?Math.round(won.length/S.length*100)+'%':'–'}</b></div><div class="kpi"><span>Avg per trade</span><b class="${(avg(ret)??0)>=0?'ok':'bad'}">${pc(avg(ret))}</b></div></div>
+ ${S.length?`<div class="muted" style="margin-top:8px">Average win ${pc(avg(won))} · average loss ${pc(avg(lost))} · total ${(pnl>=0?'+':'')+usd(pnl)} on ${usd(spent)} spent.${S.length<100?` Only ${S.length} closed trade${S.length>1?'s':''}: too few to tell skill from luck (aim for 100+).`:''}</div>
+ <h3>How your trades ended</h3><table><tr><th></th><th>trades</th><th>avg</th></tr>${Object.entries(why).map(([k,v])=>`<tr><td>${k}</td><td>${v.length}</td><td class="${avg(v)>=0?'ok':'bad'}">${pc(avg(v))}</td></tr>`).join('')}</table>`:'<div class="muted" style="margin-top:8px">No closed trades yet. Place one from the ticket on the 🎯 Trade tab.</div>'}`;
+ $('#trList').innerHTML=T.length?T.slice(-50).reverse().map(r=>{const end=r.pnl==null?'still open':r.xp!=null?`sold at ${c1(r.xp)} (${XR[r.xr]||r.xr})`:`held to the end: ${(r.sd==='YES'?r.o:1-r.o)?'won $1 each':'lost'}`;
+  return `<div class="frow"><span class="fbad ${r.pnl==null?'in':r.pnl>=0?'go':'wt'}">${r.pnl==null?'OPEN':r.pnl>=0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>${esc(r.ds)}</b><div class="muted">${new Date(r.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · bought ${r.C} ${r.sd==='YES'?'YES/UP':'NO/DOWN'} at ${c1(r.px)} (${usd(r.C*(r.px+r.fee))} with fees) · ${end}</div></div><div class="tl ${r.pnl==null?'':r.pnl>=0?'ok':'bad'}">${r.pnl==null?'':(r.pnl>=0?'+':'')+usd(r.pnl)}<div class="muted" style="font-size:10.5px">${r.pnl==null?'':pc(r.pnl/(r.cost*r.C))}</div></div></div>`}).join(''):'<p class="muted">Nothing yet.</p>'}
+$('#lCsv').onclick=()=>{const cols=['t','a','tf','ds','sd','C','px','fee','tp','slx','te','xp','xt','xr','pnl'];
+ const head='time,coin,timeframe,market,side,contracts,price,fee_per_contract,target,stop,time_stop,exit_price,exit_time,how_it_ended,pnl';
+ const body=mtr().map(r=>cols.map(c=>{let v=r[c];if((c==='t'||c==='te'||c==='xt')&&v)v=new Date(v).toISOString();if(c==='xr')v=v?XR[v]||v:(r.pnl!=null?'held to the end':'open');return'"'+String(v??'').replace(/"/g,'""')+'"'}).join(','));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+'\n'+body.join('\n')],{type:'text/csv'}));a.download='fairline-my-trades.csv';a.click()};
+$('#lReset').onclick=()=>{if(!confirm('Delete all your practice trades?'))return;LED=[];store.set('fl.led',[]);renderLed()};
 
 /* ================= settings ================= */
 const WORKER=`export default {
@@ -703,10 +521,9 @@ const WORKER=`export default {
 $('#wCode').textContent=WORKER;
 $('#wCopy').onclick=async()=>{try{await navigator.clipboard.writeText(WORKER);toast('Worker code copied')}catch(e){const r=document.createRange();r.selectNodeContents($('#wCode'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected: tap Copy')}};
 function loadSettings(){$$('[data-k]').forEach(el=>{const k=el.dataset.k;let v=cfg[k];if(el.type==='checkbox')el.checked=!!v;else if(el.dataset.pct&&typeof v==='number')el.value=+(v*100).toFixed(2);else el.value=v??''});
- try{$('#stToggles').innerHTML=STRATS.map(x=>`<label class="chk"><input type="checkbox" data-st="${x.k}" ${stOn(x.k)?'checked':''}> ${x.ic} ${esc(x.n)}<span class="ev ${x.ev}">${EVL[x.ev]}</span></label>`).join('')}catch(e){}
- $('#sAssets').innerHTML=Object.keys(AS).map(a=>`<label class="chk"><input type="checkbox" data-asset="${a}" ${cfg.assets[a]?'checked':''}> ${a}</label>`).join('');renderEv()}
+ $('#sAssets').innerHTML=['BTC','ETH'].map(a=>`<label class="chk"><input type="checkbox" data-asset="${a}" ${cfg.assets[a]?'checked':''}> ${a}</label>`).join('');renderEv()}
 function readSettings(){$$('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')cfg[k]=el.checked;else if(el.tagName==='SELECT'||k==='worker')cfg[k]=el.value.trim();else{const n=parseFloat(el.value);if(!isNaN(n))cfg[k]=el.dataset.pct?n/100:n}});
- $$('[data-asset]').forEach(el=>cfg.assets[el.dataset.asset]=el.checked);$$('[data-st]').forEach(el=>{cfg.st={...(cfg.st||{}),[el.dataset.st]:el.checked}});if(!(cfg.scStake>0))cfg.scStake=100;if(!act().length)cfg.assets.BTC=true;cfg.cap=Math.min(cfg.cap,0.1);saveCfg()}
+ $$('[data-asset]').forEach(el=>cfg.assets[el.dataset.asset]=el.checked);if(!(cfg.scStake>0))cfg.scStake=100;if(!act().length)cfg.assets.BTC=true;cfg.cap=Math.min(cfg.cap,0.1);saveCfg()}
 function renderEv(){const ev=(cfg.events||[]).filter(e=>e>Date.now()-86400000).sort((a,b)=>a-b);cfg.events=ev;
  $('#evList').innerHTML=ev.length?ev.map((e,i)=>`<div class="row" style="margin-top:4px"><span class="mono">${new Date(e).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span><button class="btn sm alt" data-evx="${i}">×</button></div>`).join(''):'None. Add US data releases (8:30am ET) and Fed decisions (2pm ET) on days you trade.';
  $$('[data-evx]').forEach(b=>b.onclick=()=>{cfg.events.splice(+b.dataset.evx,1);saveCfg();renderEv()})}
@@ -715,174 +532,11 @@ $('#sSave').onclick=()=>{readSettings();toast('Saved');boot(true)};
 $('#wTest').onclick=async()=>{readSettings();$('#wMsg').textContent='Testing…';if(!cfg.worker){$('#wMsg').textContent='Paste the Worker URL first.';return}
  try{const d=await kget('/exchange/status');$('#wMsg').innerHTML='<span class="ok">✓ Kalshi reachable'+(d.trading_active===false?' (trading paused right now)':'')+'</span>';boot(true)}catch(e){$('#wMsg').innerHTML='<span class="bad">✗ '+esc(e.message)+'. Check the URL and that the code is deployed.</span>'}};
 
-/* ================= favorites (paper test) ================= */
-const FAVA={BTC:1,ETH:1};const FAVSIDE={BTC:'NO',ETH:'both'};   // tested defaults
-const favSides=a=>cfg.favSide==='NO'?['NO']:cfg.favSide==='both'?['YES','NO']:FAVSIDE[a]==='NO'?['NO']:['YES','NO'];
+/* ================= momentum helper ================= */
 function favMom(a,side,now){const s=SP[a],c=VOL[a]?.c;if(!s||!c||c.length<61)return null;const S=comp(a);let old=null;for(const x of s.buf){if(x[0]<=now-300000)old=x;else break}
  if(!S||!old||now-old[0]>420000)return null;const r=[];for(let i=1;i<c.length;i++)if(c[i][4]>0&&c[i-1][4]>0)r.push(Math.log(c[i][4]/c[i-1][4]));if(r.length<60)return null;
  const rms=v=>Math.sqrt(v.reduce((t,x)=>t+x*x,0)/v.length);const s60=rms(r.slice(-60)),sL=rms(r),s1=Math.sqrt(.5*s60*s60+.5*sL*sL);if(!(s1>0))return null;
  return (side==='YES'?1:-1)*Math.log(S/old[1])/(s1*Math.sqrt(5))}
-function favEval(m,now){if(!cfg.favOn||m.v!=='K'||m.man||m.tf!=='1h'||m.type!=='above'||!FAVA[m.asset])return null;const b=m.yesBid,y=m.yesAsk;if(!(b>0&&y>0&&y<1))return null;
- const sd=y>=0.88?'YES':(1-b)>=0.88?'NO':null;if(!sd)return null;const cost=Math.round((sd==='YES'?y:1-b)*100)/100;if(cost>0.98)return null;
- const tl=(m.close-now)/60000,spr=Math.round((y-b)*100),why=[];
- if(!favSides(m.asset).includes(sd))why.push(`${m.asset}: ${sd} side not in the tested rule`);
- if(cost<0.90||cost>0.97)why.push(`price ${c1(cost)} (needs 90–97¢)`);if(spr!==1)why.push(`spread ${spr}¢ (needs 1¢)`);
- if(tl>30)why.push(`window opens at 30 min left`);else if(tl<6)why.push('under 6 min left');
- const mo=favMom(m.asset,sd,now);if(mo==null)why.push('warming up (needs 5 min of prices)');else if(mo<-0.5)why.push('price moving toward the strike');
- const held=favT().find(r=>r.id===m.id);return{m,sd,cost,spr,tl,mo,why,ok:!why.length,held}}
-function favEnter(x,now){const m=x.m,C=Math.max(1,Math.floor(cfg.favStake/x.cost)),fee=Math.ceil(cfg.kFee*C*x.cost*(1-x.cost)*100-1e-9)/100/C;
- LED.push({k:'t',strat:'fav',id:m.id,v:'K',a:m.asset,tf:'1h',sl:m.ticker,cl:m.close,t:now,sd:x.sd,px:x.cost,fee,cost:x.cost+fee,C,q:null,P:null,mid:(m.yesBid+m.yesAsk)/2,e:null,call:'FAV ENTRY',o:null,pnl:null,ds:desc(m)});saveLed();
- try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}toast(`⭐ FAV ENTRY (paper): BUY ${x.sd} ${desc(m)} @ ${c1(x.cost)}`)}
-async function favLive(x0){const a=x0.m.asset,pk='fav|'+a;PEND[pk]=1;try{const m=await liveBook(x0.m.id);if(!m){missNote('fav',x0.m.id,'no live order book');return}const now=Date.now(),x=favEval(m,now);
- if(!x||!x.ok||x.sd!==x0.sd){missNote('fav',m.id,x&&x.why.length?x.why[0]:'gone on the live book');return}if(favT().some(r=>r.a===a&&r.cl===m.close))return;favEnter(x,now)}finally{delete PEND[pk]}}
-let FAVLAST=[];
-function favRun(now){if(!cfg.favOn){$('#favBox').innerHTML='';return}const C=[];
- for(const m of MK.values()){if(!cfg.assets[m.asset]||m.close<=now)continue;const x=favEval(m,now);if(x)C.push(x)}
- for(const a of Object.keys(FAVA)){if(!cfg.assets[a])continue;const ok=C.filter(x=>x.ok&&x.m.asset===a).sort((p,q)=>q.cost-p.cost);if(!ok.length)continue;
-  if(favT().some(r=>r.a===a&&r.cl===ok[0].m.close))continue;if(!PEND['fav|'+a])favLive(ok[0])}
- FAVLAST=C;favBox(C,now)}
-function favStats(){const T=favT().filter(r=>r.pnl!=null);const pnl=T.reduce((t,r)=>t+r.pnl,0),cost=T.reduce((t,r)=>t+r.cost*r.C,0);return{n:T.length,lost:T.filter(r=>r.pnl<0).length,pnl,roi:cost?pnl/cost:null,open:favT().filter(r=>r.o==null).length}}
-function favBox(C,now){const st=favStats();const rows=C.filter(x=>x.held||x.ok||x.why.length<=2).sort((p,q)=>(!!q.held-!!p.held)||(q.ok-p.ok)||(p.why.length-q.why.length)||(p.tl-q.tl)).slice(0,6);
- const kNote=!cfg.worker||!cfg.showKalshi?'<div class="muted">Needs the Kalshi proxy (Settings) to see Kalshi markets.</div>':'';
- $('#favBox').innerHTML=`<div class="card fav"><h2>⭐ Favorites (paper test)</h2>
- <div class="muted">Buy the 90–97¢ side of a Kalshi hourly BTC/ETH "above" market: 1¢ spread, 6–30 min left, price not moving toward the strike. One bet per coin per hour, held to settlement. Take the ask: resting bids tested worse (they fill when the favorite is about to lose).${FAVSIDE.BTC==='NO'&&cfg.favSide==='auto'?' BTC: NO side only.':''}</div>${kNote}
- ${rows.length?rows.map(x=>{const m=x.m,b=x.held?'<span class="fbad in">IN</span>':x.ok?'<span class="fbad go">ENTRY</span>':'<span class="fbad wt">WATCH</span>';
-  return `<div class="frow">${b}<div style="flex:1;min-width:0"><b>BUY ${x.sd} · ${esc(desc(m))} @ ${c1(x.cost)}</b><div class="muted">${left(Math.max(0,x.tl*60))} left${x.mo!=null?` · momentum ${Math.abs(x.mo)<0.05?'0.0':(x.mo>0?'+':'')+x.mo.toFixed(1)}σ`:''}${x.held?` · paper ${x.held.C}× @ ${c1(x.held.px)}`:x.why.length?' · '+esc(x.why.join(' · ')):''}</div></div><button class="cbtn" data-chart="${esc(m.id)}" aria-label="Chart">📈</button></div>`}).join(''):`<div class="muted" style="margin-top:6px">No 88–98¢ favorites with tight spreads right now.</div>`}
- <div class="muted" style="margin-top:6px">Paper results: ${st.n?`${st.n} settled · ${st.lost} lost · <b class="${st.pnl>=0?'ok':'bad'}">${(st.pnl>=0?'+':'')+usd(st.pnl)}</b> · ROI ${(st.roi*100).toFixed(2)}%`:'none settled yet'}${st.open?` · ${st.open} open`:''}</div></div>`}
-function favLedger(){try{dfLedger()}catch(e){}const T=favT(),st=favStats();const cut=T.filter(r=>r.pnl!=null);
- const byDay={};for(const r of cut){const d=etDay(r.cl);byDay[d]=(byDay[d]||0)+r.pnl}let eq=0,pk=0,dd=0;for(const d of Object.keys(byDay).sort()){eq+=byDay[d];pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)}
- $('#favSum').innerHTML=`<h2>⭐ Favorites paper test</h2><div class="muted">Separate from the model strategy above: its own bets, its own P&amp;L. Backtest, one $100 bet per hour, Aug 24–Nov 23, checked against real trade prints: BTC +1.15%/bet over 1,517 bets, ETH +1.25%/bet over 1,490 (both 90% ranges above zero). The unseen month alone: BTC +2.1%, ETH +1.1%. About 3% of bets lost. Resting bids instead of taking the ask tested worse. This live paper record is the real test.</div>
- <div class="kpis"><div class="kpi"><span>Settled</span><b>${st.n}</b></div><div class="kpi"><span>Lost</span><b>${st.n?st.lost+' ('+Math.round(st.lost/st.n*100)+'%)':'–'}</b></div><div class="kpi"><span>P&amp;L · ROI</span><b class="${st.pnl>=0?'ok':'bad'}">${st.n?(st.pnl>=0?'+':'')+usd(st.pnl)+' · '+(st.roi*100).toFixed(1)+'%':'–'}</b></div></div>
- ${cut.length?`<div class="muted">Max drawdown ${usd(dd)} · worst day ${usd(Math.min(...Object.values(byDay)))}</div>`:''}
- ${T.length?T.slice(-25).reverse().map(r=>`<div class="frow"><span class="fbad ${r.pnl==null?'in':r.pnl>=0?'go':'wt'}">${r.pnl==null?'OPEN':r.pnl>=0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>${r.sd} · ${esc(r.ds)}</b><div class="muted">${new Date(r.t).toLocaleString()} · ${r.C}× @ ${c1(r.px)}</div></div><div class="tl ${r.pnl==null?'':r.pnl>=0?'ok':'bad'}">${r.pnl==null?'':(r.pnl>=0?'+':'')+usd(r.pnl)}</div></div>`).join(''):'<p class="muted">No favorites bets yet. They show up within the hour once the Kalshi proxy is set.</p>'}`}
-
-/* ================= daily fade (paper test) ================= */
-// Once a day, 8am-2pm ET (3-9h before the 5pm close): buy NO on the BTC daily "above" strike whose NO costs 90-97c with a 1c spread (the most expensive one). Fades bullish lottery tickets.
-const DF={ev:null,open:0,close:0,ms:[],t:0,err:null};const dfT=()=>trades().filter(r=>r.strat==='favD');
-async function loadKD(){if(!cfg.dfOn||!cfg.worker||!cfg.showKalshi)return;const now=Date.now();
- const L0=DLAD.BTC;if(L0&&L0.ev&&now-L0.t<90000){DF.ev=L0.ev;DF.close=L0.close;DF.open=L0.open||0;DF.ms=L0.ms.map(m=>({tk:m.ticker,K:m.floor_strike,b:+m.yes_bid_dollars,a:+m.yes_ask_dollars})).filter(m=>m.b>0&&m.a>0&&m.a<1&&m.K!=null);DF.t=now;DF.err=null;return}
- if(!DF.ev||DF.close<=now){const d=await kget('/events?series_ticker=KXBTCD&status=open&limit=100');
-  const evs=(d.events||[]).filter(e=>/17$/.test(e.event_ticker)).map(e=>({t:e.event_ticker,close:Date.parse(e.strike_date)})).filter(e=>e.close>now).sort((x,y)=>x.close-y.close);
-  if(!evs.length){DF.err='no 5pm BTC ladder open yet';DF.ev=null;return}DF.ev=evs[0].t;DF.close=evs[0].close;DF.ms=[]}
- const d=await kget(`/markets?event_ticker=${DF.ev}&limit=300`);const ms=d.markets||[];if(ms[0])DF.open=Date.parse(ms[0].open_time);
- DF.ms=ms.map(m=>({tk:m.ticker,K:m.floor_strike,b:+m.yes_bid_dollars,a:+m.yes_ask_dollars})).filter(m=>m.b>0&&m.a>0&&m.a<1&&m.K!=null);DF.t=now;DF.err=null}
-function dfEval(now){if(!DF.ev)return null;const h=(DF.close-now)/3600000,weekly=DF.open&&DF.close-DF.open>30*3600000;
- const c=DF.ms.map(m=>({...m,cost:Math.round((1-m.b)*100)/100,spr:Math.round((m.a-m.b)*100)})).filter(m=>m.cost>=0.90&&m.cost<=0.97&&m.spr===1).sort((x,y)=>y.cost-x.cost);
- const held=dfT().find(r=>r.cl===DF.close),why=[];
- if(weekly)why.push('Fridays use the weekly ladder, which this rule was not tested on');
- if(h>9)why.push(`window opens at ${etT(DF.close-9*3600000)} ET`);else if(h<3)why.push('today\'s window closed (2pm ET)');
- if(!c.length)why.push('no NO side at 90–97¢ with a 1¢ spread right now');
- return{h,best:c[0]||null,held,why,ok:!why.length&&!held}}
-function dfRun(now){if(!cfg.dfOn){$('#dfBox').innerHTML='';return}const x=dfEval(now);
- if(x&&x.ok&&x.best&&!PEND.favD)dfLive(x.best);
- dfBox(x,now)}
-async function dfLive(m0){PEND.favD=1;try{const t=await kTop(m0.tk),b=t.yb,a=t.ya,cost=Math.round((1-b)*100)/100,spr=Math.round((a-b)*100);
-  const z=DF.ms&&DF.ms.find(q=>q.tk===m0.tk);if(z&&b>0){z.b=b;z.a=a}
-  if(!(b>0)||cost<0.90||cost>0.97||spr!==1){missNote('favD',m0.tk,`live NO price ${c1(cost)}, spread ${spr}¢`);return}
-  const now=Date.now();if(!cfg.dfOn||dfT().some(r=>r.cl===DF.close))return;const C=Math.max(1,Math.floor(cfg.favStake/cost)),fee=Math.ceil(cfg.kFee*C*cost*(1-cost)*100-1e-9)/100/C;
-  LED.push({k:'t',strat:'favD',id:'K:'+m0.tk,v:'K',a:'BTC',tf:'1d',sl:m0.tk,cl:DF.close,t:now,sd:'NO',px:cost,fee,cost:cost+fee,C,q:null,P:null,mid:(a+b)/2,e:null,call:'DAILY FADE',o:null,pnl:null,ds:`BTC above ${fmtP(m0.K)} at ${etT(DF.close)}`});saveLed();
-  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}toast(`☀️ DAILY FADE (paper): BUY NO · BTC above ${fmtP(m0.K)} at ${etT(DF.close)} @ ${c1(cost)}`)}
- catch(e){missNote('favD',m0.tk,'no live order book')}finally{setTimeout(()=>{delete PEND.favD},5000)}}
-function dfStats(){const T=dfT().filter(r=>r.pnl!=null);const pnl=T.reduce((t,r)=>t+r.pnl,0),cost=T.reduce((t,r)=>t+r.cost*r.C,0);return{n:T.length,lost:T.filter(r=>r.pnl<0).length,pnl,roi:cost?pnl/cost:null,open:dfT().filter(r=>r.o==null).length}}
-function dfBox(x,now){const st=dfStats();let row='';
- if(!cfg.worker||!cfg.showKalshi)row='<div class="muted" style="margin-top:6px">Needs the Kalshi proxy (Settings).</div>';
- else if(!x)row=`<div class="muted" style="margin-top:6px">${DF.err?esc(DF.err):'Loading today\'s 5pm ladder…'}</div>`;
- else{const m=x.held?{K:null}:x.best,b=x.held?'<span class="fbad in">IN</span>':x.ok?'<span class="fbad go">ENTRY</span>':'<span class="fbad wt">WATCH</span>';
-  const what=x.held?esc(x.held.ds)+' @ '+c1(x.held.px):m?`BTC above ${fmtP(m.K)} at ${etT(DF.close)} @ ${c1(m.cost)}`:`BTC 5pm ladder (${etT(DF.close)})`;
-  row=`<div class="frow">${b}<div style="flex:1;min-width:0"><b>BUY NO · ${what}</b><div class="muted">${left(Math.max(0,x.h*3600))} to the close${x.held?` · paper ${x.held.C}× @ ${c1(x.held.px)}`:x.why.length?' · '+esc(x.why.join(' · ')):''}</div></div></div>`}
- $('#dfBox').innerHTML=`<div class="card fav"><h2>☀️ Daily Fade (paper test)</h2>
- <div class="muted">Once a day, 8am–2pm ET: buy NO on BTC's 5pm "above" strike whose NO costs 90–97¢ with a 1¢ spread (pick the most expensive one), and hold to 5pm. It fades the crowd's bullish lottery tickets. Not on Fridays.</div>${row}
- <div class="muted" style="margin-top:6px">Paper results: ${st.n?`${st.n} settled · ${st.lost} lost · <b class="${st.pnl>=0?'ok':'bad'}">${(st.pnl>=0?'+':'')+usd(st.pnl)}</b> · ROI ${(st.roi*100).toFixed(2)}%`:'none settled yet'}${st.open?` · ${st.open} open`:''}</div></div>`}
-function dfLedger(){const T=dfT(),st=dfStats();
- $('#dfSum').innerHTML=`<h2>☀️ Daily Fade paper test</h2><div class="muted">Backtest, one $100 bet per day: Aug 24–Sep 24 (unseen) 26 bets, 1 lost, +$19; Sep 24–Oct 24 25 bets, 0 lost, +$84; Oct 24–Nov 23 26 bets, 0 lost, +$88. A losing day costs about $97, roughly a month of wins, so the whole edge rests on big afternoon rallies staying rarer than the market prices them.</div>
- <div class="kpis"><div class="kpi"><span>Settled</span><b>${st.n}</b></div><div class="kpi"><span>Lost</span><b>${st.n?st.lost:'–'}</b></div><div class="kpi"><span>P&amp;L · ROI</span><b class="${st.pnl>=0?'ok':'bad'}">${st.n?(st.pnl>=0?'+':'')+usd(st.pnl)+' · '+(st.roi*100).toFixed(1)+'%':'–'}</b></div></div>
- ${T.length?T.slice(-20).reverse().map(r=>`<div class="frow"><span class="fbad ${r.pnl==null?'in':r.pnl>=0?'go':'wt'}">${r.pnl==null?'OPEN':r.pnl>=0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>NO · ${esc(r.ds)}</b><div class="muted">${new Date(r.t).toLocaleString()} · ${r.C}× @ ${c1(r.px)}</div></div><div class="tl ${r.pnl==null?'':r.pnl>=0?'ok':'bad'}">${r.pnl==null?'':(r.pnl>=0?'+':'')+usd(r.pnl)}</div></div>`).join(''):'<p class="muted">No daily bets yet. The first one is placed between 8am and 2pm ET while the app is open.</p>'}`}
-
-/* ================= ETF Echo (paper test) ================= */
-// Edge Finder study, Nov 2026. Since in-kind ETF creations began (29 Jul 2025): when the previous trading day's total net spot-BTC-ETF flow was $200M+ either way,
-// BTC moved the same way in the 3-4pm ET hour 61% of days (ETH 60%, 166 days). Zero edge before that, so a regime guard can switch it off.
-// 3:00-3:10pm ET: buy the matching side on the 4pm BTC/ETH ladder, strike nearest 50c, only at 55c or less, hold to 4pm. Extras (log only): 15-min legs + 4-5pm fade.
-const ECMON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-// NYSE full-day closures. Update yearly; after 2027 only weekends are skipped.
-const NYSE_HOL=new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25',
- '2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);
-const ECHO={flow:null,ft:0,err:null,g:store.get('fl.echoG',null),gBusy:false,gErr:null,alert:store.get('fl.echoA','')};
-const echoT=()=>trades().filter(r=>r.strat==='echo');
-const isTD=d=>{const w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!NYSE_HOL.has(d)};
-function prevTD(d){let t=Date.parse(d+'T12:00:00Z');for(let i=0;i<10;i++){t-=86400000;const x=new Date(t).toISOString().slice(0,10);if(isTD(x))return x}return null}
-function etWall(t){const d=new Date(t+etOff(t));return{day:d.toISOString().slice(0,10),min:d.getUTCHours()*60+d.getUTCMinutes()}}
-function etAt(day,hh,mm){const W=Date.parse(day+'T00:00:00Z')+(hh*60+mm)*60000;return W-etOff(W+5*3600000)}
-const p2=n=>String(n).padStart(2,'0');
-function echoTick(a,day,hh,mm,q){const y=day.slice(2,4),mo=ECMON[+day.slice(5,7)-1],dd=day.slice(8,10);return q?`${AS[a].kq}-${y}${mo}${dd}${p2(hh)}${p2(mm)}`:`${AS[a].kd}-${y}${mo}${dd}${p2(hh)}`}
-const fmtFlow=F=>(F<0?'−':'+')+'$'+Math.round(Math.abs(F)/1e6).toLocaleString()+'M';
-const dLab=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
-function echoSig(now){const w=etWall(now),today=w.day;if(!isTD(today))return{today,w,why:'today isn\'t a US trading day'};
- const pd=prevTD(today),f=ECHO.flow;if(!f)return{today,w,pd,why:ECHO.err||'loading ETF flows…'};
- const rows=[...(f.recentSessions||[]),f.latestSession||{}],row=rows.find(r=>r&&r.date===pd);
- if(!row||row.netFlowUsd==null)return{today,w,pd,why:`ETF total for ${dLab(pd)} not published yet`};
- const F=+row.netFlowUsd,thr=(cfg.echoThr||200)*1e6,s=Math.abs(F)>=thr?Math.sign(F):0;
- return{today,w,pd,F,s,tier:Math.abs(F)>=400e6?'A+':'A',why:s?null:`under the $${cfg.echoThr||200}M bar`}}
-// Regime guard: once a day, replay the rule on the last 60 signal days with Coinbase hourly candles (3-4pm ET open vs close).
-async function echoGuard(today){const thr=cfg.echoThr||200;if(ECHO.gBusy||(ECHO.g&&ECHO.g.d===today&&ECHO.g.thr===thr))return;ECHO.gBusy=true;
- try{const d=await J('https://www.tftc.io/bitcoin-etf-flows/data.json',20000);const days=(d.days||[]).filter(x=>x.netFlowUsd!=null&&x.netFlowUsd!==0);
-  const sig=[];for(let i=1;i<days.length;i++){const F=days[i-1].netFlowUsd;if(Math.abs(F)>=thr*1e6&&days[i].date<today)sig.push({d:days[i].date,s:Math.sign(F)})}
-  const last=sig.slice(-60);if(last.length<10)throw new Error('not enough flow history');
-  const g={d:today,thr,from:last[0].d,to:last[last.length-1].d};
-  for(const a of['BTC','ETH']){const want=new Map(last.map(x=>[Math.floor(etAt(x.d,15,0)/1000),x.s])),ts=[...want.keys()].sort((p,q)=>p-q);let n=0,h=0;
-   for(let i=0;i<ts.length;){const s0=ts[i],e0=s0+12*86400;
-    const c=await J(`https://api.exchange.coinbase.com/products/${AS[a].cb}/candles?granularity=3600&start=${new Date(s0*1000).toISOString()}&end=${new Date(e0*1000).toISOString()}`,12000);
-    const by=new Map((c||[]).map(r=>[r[0],r]));while(i<ts.length&&ts[i]<e0){const r=by.get(ts[i]);if(r&&r[3]>0){n++;if(Math.sign(r[4]-r[3])===want.get(ts[i]))h++}i++}await sleep(250)}
-   g[a]={n,h}}
-  ECHO.g=g;ECHO.gErr=null;store.set('fl.echoG',g)}catch(e){ECHO.gErr='guard check failed ('+e.message+')'}finally{ECHO.gBusy=false}}
-const echoGuardOk=a=>{const g=ECHO.g&&ECHO.g[a];if(!g||g.n<30)return null;return g.h/g.n>=0.52};
-function echoLegs(x){const L=[];for(const a of['BTC','ETH']){if(!cfg.assets[a])continue;
-  L.push({k:'echo',a,tf:'1h',ev:echoTick(a,x.today,16,0),from:900,to:910,dir:x.s,lab:'ETF ECHO'});
-  if(cfg.echoXOn){L.push({k:'echoX',a,tf:'15m',ev:echoTick(a,x.today,15,15,1),from:900,to:903,dir:x.s,lab:'ECHO 15M',q:1});
-   L.push({k:'echoX',a,tf:'15m',ev:echoTick(a,x.today,15,30,1),from:915,to:918,dir:x.s,lab:'ECHO 15M',q:1});
-   L.push({k:'echoX',a,tf:'1h',ev:echoTick(a,x.today,17,0),from:960,to:970,dir:-x.s,lab:'ECHO FADE'})}}return L}
-const echoHas=L=>trades().some(r=>r.strat===L.k&&r.a===L.a&&r.ev===L.ev);
-async function echoTry(L,x){const pk='echo|'+L.ev;if(PEND[pk]||echoHas(L))return;PEND[pk]=1;
- try{const d=await kget(`/markets?event_ticker=${L.ev}&limit=300`);
-  const ms=(d.markets||[]).map(m=>({tk:m.ticker,K:m.floor_strike,b:+m.yes_bid_dollars,a:+m.yes_ask_dollars,cl:Date.parse(m.close_time),op:Date.parse(m.open_time)})).filter(m=>m.b>0&&m.a>0&&m.a<1&&m.op<=Date.now());
-  if(!ms.length){missNote(L.k,L.ev,'market not open or no quotes yet');return}
-  const m=ms.sort((p,q)=>Math.abs((p.a+p.b)/2-.5)-Math.abs((q.a+q.b)/2-.5))[0];
-  const t=await kTop(m.tk),sd=L.dir>0?'YES':'NO',px=sd==='YES'?t.ya:t.na,spr=Math.round((t.ya-t.yb)*100),max=cfg.echoMax||0.55;
-  if(!(t.yb>0)||!(px>0&&px<1)){missNote(L.k,m.tk,'no live order book');return}
-  if(px>max+1e-9){missNote(L.k,m.tk,`${sd} costs ${c1(px)}, over the ${c1(max)} cap`);return}
-  if(spr>3){missNote(L.k,m.tk,`spread ${spr}¢`);return}
-  const now=Date.now(),w=etWall(now);if(w.min<L.from||w.min>=L.to||echoHas(L))return;
-  const cost=Math.round(px*100)/100,C=Math.max(1,Math.floor((cfg.echoStake||100)/cost)),fee=Math.ceil(cfg.kFee*C*cost*(1-cost)*100-1e-9)/100/C;
-  const what=L.q?`${L.a} up, ${etT(m.cl-900000)}–${etT(m.cl)}`:`${L.a} above ${fmtP(m.K)} at ${etT(m.cl)}`;
-  LED.push({k:'t',strat:L.k,id:'K:'+m.tk,v:'K',a:L.a,tf:L.tf,sl:m.tk,ev:L.ev,cl:m.cl,t:now,sd,px:cost,fee,cost:cost+fee,C,q:null,P:null,mid:(t.ya+t.yb)/2,e:null,call:L.lab,o:null,pnl:null,ds:what,ef:x.F,tier:x.tier});saveLed();
-  if(L.k==='echo')try{navigator.vibrate&&navigator.vibrate(x.tier==='A+'?[120,60,120,60,120]:[120,60,120])}catch(e){}
-  toast(`${L.k==='echo'?'📦':'🔁'} ${L.lab} (paper): BUY ${sd} · ${what} @ ${c1(cost)}`)}
- catch(e){missNote(L.k,L.ev,'Kalshi request failed')}finally{setTimeout(()=>{delete PEND[pk]},3000)}}
-async function loadEcho(){if(!cfg.echoOn)return;const now=Date.now(),w=etWall(now);let x=echoSig(now);
- const stale=!ECHO.flow||now-ECHO.ft>(w.min>=360&&w.min<915?1800000:7200000)||(x.why&&/not published/.test(x.why)&&now-ECHO.ft>600000);
- if(stale){try{ECHO.flow=await J('https://www.tftc.io/bitcoin-etf-flows/latest.json',12000);ECHO.ft=now;ECHO.err=null}catch(e){ECHO.err='ETF flow feed unreachable ('+e.message+')'}x=echoSig(now)}
- echoGuard(w.day);
- if(!x.s||!cfg.worker||!cfg.showKalshi)return;
- if(!(ECHO.g&&ECHO.g.d===w.day)&&!ECHO.gErr)return;   // wait for today's regime check before any entry
- for(const L of echoLegs(x)){if(w.min<L.from||w.min>=L.to||echoHas(L))continue;if(echoGuardOk(L.a)===false)continue;await echoTry(L,x)}}
-function echoRun(now){if(!cfg.echoOn){$('#echoBox').innerHTML='';return}const x=echoSig(now);
- if(x.s&&x.w.min>=900&&x.w.min<910&&ECHO.alert!==x.today){const ok=['BTC','ETH'].filter(a=>cfg.assets[a]&&echoGuardOk(a)!==false);
-  if(ok.length){ECHO.alert=x.today;store.set('fl.echoA',x.today);if(x.tier==='A+')try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}
-   toast(`📦 ETF Echo: ${ok.join(' + ')} ${x.s>0?'UP':'DOWN'} 3–4pm · ${dLab(x.pd)} ${fmtFlow(x.F)} · tier ${x.tier}`)}}
- echoBox(x,now)}
-function echoBox(x,now){const st=labStats(r=>r.strat==='echo');
- const sig=x.s?`<b>${x.s>0?'UP':'DOWN'} today 3–4pm</b> · ${dLab(x.pd)} ETF flow ${fmtFlow(x.F)} · tier ${x.tier}`:x.F!=null?`No bet today: ${dLab(x.pd)} ETF flow ${fmtFlow(x.F)} is ${esc(x.why)}`:esc(x.why);
- const g=ECHO.g,gl=g&&g.thr===(cfg.echoThr||200)?['BTC','ETH'].filter(a=>cfg.assets[a]&&g[a]).map(a=>{const z=g[a],ok=echoGuardOk(a);return`${a} ${z.h}/${z.n} (${z.n?Math.round(z.h/z.n*100):0}%) ${ok===false?'<span class="bad">OFF</span>':ok?'<span class="ok">✓</span>':'?'}`}).join(' · '):ECHO.gBusy?'checking…':ECHO.gErr?esc(ECHO.gErr):'not checked yet';
- const ms=MISS.echo,miss=ms&&ms.t&&etDay(ms.t)===x.today?esc(ms.why):'';
- const rows=!cfg.worker||!cfg.showKalshi?'<div class="muted" style="margin-top:6px">Needs the Kalshi proxy (Settings).</div>':x.s?['BTC','ETH'].filter(a=>cfg.assets[a]).map(a=>{
-   const ev=echoTick(a,x.today,16,0),held=echoT().find(r=>r.a===a&&r.ev===ev),gok=echoGuardOk(a),m=x.w.min;
-   const b=held?`<span class="fbad ${held.pnl==null?'in':held.pnl>=0?'go':'wt'}">${held.pnl==null?'IN':held.pnl>=0?'WON':'LOST'}</span>`:gok===false?'<span class="fbad wt">OFF</span>':m>=900&&m<910?'<span class="fbad go">ENTRY</span>':'<span class="fbad wt">WATCH</span>';
-   const note=held?`paper ${held.C}× @ ${c1(held.px)}`:gok===false?'regime guard switched this coin off':m<900?'buys at 3:00pm ET if the app is open':m<910?`window open until 3:10pm${miss?' · last check: '+miss:''}`:`window closed${miss?' · '+miss:' (app wasn\'t open 3:00–3:10pm)'}`;
-   return`<div class="frow">${b}<div style="flex:1;min-width:0"><b>BUY ${x.s>0?'YES':'NO'} · ${held?esc(held.ds):`${a} 4pm ladder, strike nearest 50¢`}</b><div class="muted">${note}</div></div></div>`}).join(''):'';
- $('#echoBox').innerHTML=`<div class="card fav"><h2>📦 ETF Echo (paper test)</h2>
- <div class="muted">On US trading days after a $${cfg.echoThr||200}M+ net spot-ETF flow, buy the same direction (inflow: YES, outflow: NO) on the 4pm BTC and ETH ladders at 3:00–3:10pm ET, strike nearest 50¢, only at ${Math.round((cfg.echoMax||0.55)*100)}¢ or less, held to 4pm. Since Jul 2025 that won 61% (BTC) and 60% (ETH) of 166 days.</div>
- <div style="margin-top:6px">${sig}</div><div class="muted">Regime guard, last 60 signal days: ${gl}</div>${rows}
- <div class="muted" style="margin-top:6px">Paper results: ${st.n?`${st.n} settled · ${st.w} won (${Math.round(st.w/st.n*100)}%) · <b class="${st.pnl>=0?'ok':'bad'}">${(st.pnl>=0?'+':'')+usd(st.pnl)}</b>`:'none settled yet'}${st.open?` · ${st.open} open`:''} · pass mark 56.75% after 60 BTC bets</div></div>`}
-
 /* ================= chart helpers ================= */
 const HIST=new Map();
 function histPush(R,now){if(R.P==null)return;const m=R.m;let h=HIST.get(m.id);if(!h)HIST.set(m.id,h=[]);const l=h[h.length-1];if(l&&now-l.t<4000)return;
@@ -895,7 +549,10 @@ function chCandles(a,g){const out=(VOL[a]?.c||[]).map(r=>r.slice());const by=new
 const axP=p=>!isFinite(p)?'–':p>=1000?'$'+Math.round(p).toLocaleString('en-US'):p>=10?'$'+p.toFixed(2):'$'+p.toFixed(4);
 const niceStep=x=>{const p=Math.pow(10,Math.floor(Math.log10(x)));for(const k of[1,2,2.5,5,10])if(k*p>=x)return k*p;return 10*p};
 function tag(g,x,y,txt,bg,fg){const w=g.measureText(txt).width+8;g.fillStyle=bg;g.fillRect(x+1,y-7,w,14);g.fillStyle=fg;g.fillText(txt,x+5,y)}
-const chCallTxt=R=>{const m=R.m;return R.call==='WAIT'?'WAIT':R.call==='HOLDING'?'HOLDING (paper)':/ENTRY/.test(R.call)?`${R.call} · BUY ${sideName(m,R.side)} @ ${c1(R.price)} · edge +${c1(R.edge)}`:`NO TRADE${R.edge!=null?` · best ${sideName(m,R.side)} edge ${R.edge>=0?'+':''}${c1(R.edge)}`:''}`};
+const chCallTxt=R=>{const m=R.m;if(R.P==null||R.edge==null)return'Price check: '+(R.reason||'waiting for prices');if((R.reasons||[]).some(x=>/too far apart|stale/.test(x)))return"Price check: Fairline's estimate and the market disagree a lot right now (fast market or stale data), so ignore the fair price for the moment.";const sd=sideName(m,R.side),e=R.edge;
+ if(e>=0.02)return`Price check: ${sd} looks about ${c1(e)} cheaper than Fairline's fair price after the fee. That's a hint, not a sure thing.`;
+ if(e>=0)return`Price check: ${sd} is about fairly priced after the fee. No clear bargain.`;
+ return`Price check: both sides cost about what they're worth, or more, after the fee. No bargain right now.`};
 function drawChart(){try{scRender(Date.now())}catch(e){try{console.log('scalp render error',e)}catch(x){}}}
 
 /* ================= SCALPING DESK ================= */
@@ -913,9 +570,9 @@ function truth(m,side,cost,tau){if(m.type==='range'||m.type==='below')return nul
  const bias=x=>x[0]-x[1]/100,b=(bias(y)+bias(n))/2;return{w:clamp(cost+b,0.001,0.999),bias:b,raw:own[0],rawBias:bias(own),ne:Math.min(y[3],n[3])}}
 function touchH(m,cost,tau,g){const ci=CBI[Math.round(cost*100)],ti=tlIdx(m.tf,tau);if(ci==null||ti<0||!g)return null;const x=TBL.touch[tfKey(m.tf)][g]?.[ci]?.[ti];return x&&x[1]>=150?{p:x[0],n:x[1]}:null}
 
-const SC={tf:['15m','1h','1d'].includes(store.get('fl.sctf','15m'))?store.get('fl.sctf','15m'):'15m',a:null,id:null,R:null,I:null,side:'YES',zoom:0,hx:null,ht:0,ck:'',opts:'',tixK:'',mcK:'',mc:null,mcT:null,
- tix:{sd:'YES',C:0,tp:5,tpu:'c',sl:6,ts:3,...store.get('fl.tix',{})}};
-const HL={},DLAD={},PRESS={},TR={},KC={},KC60={},DAYC={},HEAT={},SCOOL={},PEND={},MISSK={};let SCLAST={},MISS=store.get('fl.miss',{});
+const SC={tf:['15m','1h'].includes(store.get('fl.sctf','15m'))?store.get('fl.sctf','15m'):'15m',a:null,id:null,R:null,I:null,side:'YES',zoom:0,hx:null,ht:0,ck:'',opts:'',tixK:'',mcK:'',mc:null,mcT:null,
+ tix:{sd:'YES',C:0,tp:20,tpu:'%',sl:0,ts:0,...store.get('fl.tix',{})}};
+const HL={},DLAD={},PRESS={},TR={},KC={},KC60={},DAYC={},HEAT={},SCOOL={},PEND={};
 const askOf=(m,sd)=>sd==='YES'?m.yesAsk:m.noAsk,bidOf=(m,sd)=>sd==='YES'?m.yesBid:m.noBid;
 const sprC=m=>Math.round((m.yesAsk-m.yesBid)*100);const r2=x=>Math.round(x*100)/100;
 function scPins(){const s=new Set();if(SC.id)s.add(SC.id);for(const r of LED)if(r.k==='t'&&r.o==null&&r.v==='K')s.add(r.id);return s}
@@ -1007,90 +664,15 @@ function scMC(m,R,side,entry,tp,sl,te,N){const x=R.x;if(!x||R.P==null||!(entry>0
   if(out==null){const w=winAt(m,Math.exp(ln));out=side==='YES'?w:1-w}ev+=out-entry}
  return{pT:nT/N,pS:nS/N,pX:1-(nT+nS)/N,ev:ev/N-feeFor(m,entry,100)}}
 
-/* ---- strategies (paper) ---- */
-const EVL={ok:'TESTED +',data:'DATA-BACKED',new:'NEW · UNTESTED',neg:'TESTED −',model:'ORIGINAL',you:'MANUAL'};
-const STRATS=[
- {k:'tru',ic:'⚖️',n:'Truth Fade',tfs:['15m','1h','1d'],ev:'data',d:'Buys the side the last two months say is underpriced at this exact price and time left (trend-neutral Truth), only when that beats Kalshi\'s fee by 0.5¢ or more and the spread is 1–2¢. In practice: 80–97¢ favorites. One bet per coin per event, held to settlement. Same price bias as ⭐ Favorites, broader rule, not separately backtested.'},
- {k:'snap',ic:'🪃',n:'Snapback',tfs:['15m','1h'],ev:'neg',d:'Off by default: lost $2,641 on 135 paper trades Nov 24–28 (−19% per bet; stops averaged −$28 vs +$5 targets). Fades a contract that moved 7¢+ (hourly: 6¢+) more than the coin\'s move justifies over the last minute. Contract 15–85¢, spread ≤2¢ (hourly ≤3¢), 3+ min left (hourly 8+). Target +3 to +8¢ (half the overshoot), stop −6¢, time stop 3 min (hourly 6).'},
- {k:'lag',ic:'🏃',n:'Catch-up',tfs:['15m','1h'],ev:'neg',d:'Off by default. The coin moved and the contract hasn\'t followed: the model jumped 5¢+ in a minute, the contract moved less than half of that, and the model sits 4¢+ above the ask. Buys the lagging side. Target 60% of the gap (min +3¢), stop −5¢, time stop 2 min (hourly 4). Backtest Sep 23–Nov 23: lost on all four markets (hourly −2.4¢ per contract, 15-min −3.2¢ to −4.4¢, 24–39% won). Kalshi reprices within about a second, so when the contract seems to lag, the model is usually what\'s wrong.'},
- {k:'spk',ic:'⚡',n:'Spike Seller',tfs:['15m','1h'],ev:'neg',d:'Off by default. Your "sell into a quick spike either way" idea: after an 8¢+ move in a minute, take the other side. Contract 10–90¢, spread ≤3¢. Target +4¢, stop −6¢, time stop 2 min (hourly 4). Backtest on Kalshi 1-minute quotes, 25 Sep–24 Nov 2026: −8.4¢ per trade on BTC 15-min (15,339 trades), −8.9¢ on ETH 15-min, −5.7¢ on BTC hourly. Random entries with the same exits lost almost as much (−7.7¢, −8.4¢, −4.5¢), so the spike adds nothing. 15-min contracts move about 10–12¢ a minute, so the −6¢ stop sits inside normal noise. Holding to settlement instead still lost 2–3¢ after fees. 💥 Spike Favorite is the version that tested positive.'},
- {k:'sfav',ic:'💥',n:'Spike Favorite',tfs:['1h'],ev:'data',d:'BTC hourly only, the reverse of ⚡ Spike Seller: after an 8¢+ one-minute move with 8–30 min left, buy the side the move went toward if it now costs 75–97¢ (spread ≤3¢). One bet per hour, held to settlement. Backtest on Kalshi 1-minute quotes, 25 Sep–24 Nov 2026: +5.0¢ per bet after fees over 710 hours (+3.8¢ first half, +6.2¢ second). Ordinary 75–97¢ favorites at the same point in the hour made +1.6¢, so the spike adds about 3¢. ETH did not repeat it (+1.3¢, not significant), so ETH is left out.'},
- {k:'hf',ic:'🏆',n:'BTC Hourly Favorite',tfs:['1h'],ev:'data',d:'The focus strategy. With 15 minutes left in each BTC hourly market, buy the most expensive side between 75¢ and 97¢ (spread ≤3¢), unless BTC has been moving toward the strike over the last 5 minutes. One bet per hour, held to settlement. Backtest Sep 23–Nov 23: +1.4¢ per bet after fees over 1,329 hours (about +1.5%), won 96%, but fading: +2.4¢, +2.0¢, +1.2¢, then −0.1¢ in the last two weeks. One loss wipes out about 40 wins. Needs 100+ live paper bets before trusting it.'},
- {k:'brk',ic:'🚀',n:'Breakout',tfs:['15m'],ev:'new',d:'Coin momentum of 1.2σ+ over 5 minutes, takers buying the same way (flow +0.3 or more on 20+ contracts) and the book not leaning against it. Buys the momentum side at 30–70¢ with 4–12 min left. Target +6¢, stop −5¢, time stop 4 min.'},
- {k:'lock',ic:'🔒',n:'Last-Minute Lock',tfs:['15m','1h'],ev:'new',d:'Final 75 seconds: Kalshi settles on a 60-second average, so most of the answer is already in. When the model (with the part of the average already locked) says 97%+ and that side still costs 95¢ or less with fresh quotes, buy it and hold. Bots race for this; paper tells you whether a phone can.'},
- {k:'lot',ic:'🎟️',n:'Lottery (control)',tfs:['15m','1h','1d'],ev:'neg',d:'The 1–5¢ "sell it when it doubles" play, kept as a control: buys the closest-to-the-money 1–5¢ side early in the window with a resting sell at 2×. Backtest: +50% exits lost 40–70% of the stake per bet and doubling is worse. If this looks good for a week, the week was unusual.'}];
-const STR=Object.fromEntries(STRATS.map(s=>[s.k,s]));const stOn=k=>cfg.st?.[k]!==false;
-const SE={
- tru(m,R,I,now){let best=null;for(const sd of['YES','NO']){const s=I[sd];if(!s||!s.tr)continue;if(!best||s.hEdge>best.e)best={sd,e:s.hEdge,ask:s.ask}}if(!best)return null;const why=[];
-  if(best.e<0.005)why.push(`best hist edge ${best.e>=0?'+':''}${(best.e*100).toFixed(1)}¢ (needs +0.5¢)`);if(sprC(m)>2)why.push(`spread ${sprC(m)}¢ (needs ≤2¢)`);if(best.ask<0.05||best.ask>0.97)why.push('price outside 5–97¢');
-  return{sd:best.sd,why,plan:{},score:best.e,note:`hist edge +${(best.e*100).toFixed(1)}¢`,grp:'tru|'+m.asset+'|'+m.tf+'|'+m.close}},
- snap(m,R,I,now){const s=I.snap;if(!s)return null;const th=m.tf==='15m'?0.07:0.06,sd=s.snap>0?'NO':'YES',ask=askOf(m,sd),why=[];
-  if(Math.abs(s.snap)<th)why.push(`snap ${s.snap>=0?'+':''}${(s.snap*100).toFixed(1)}¢ (needs ±${Math.round(th*100)}¢)`);if(!(ask>=0.15&&ask<=0.85))why.push('price outside 15–85¢');
-  if(sprC(m)>(m.tf==='15m'?2:3))why.push(`spread ${sprC(m)}¢`);const minT=m.tf==='15m'?180:480;if(R.tau<minT)why.push(`under ${minT/60} min left`);
-  return{sd,why,score:Math.abs(s.snap),plan:{tp:r2(ask+clamp(Math.round(Math.abs(s.snap)*50)/100,0.03,0.08)),sl:r2(ask-0.06),te:now+(m.tf==='15m'?180000:360000)},note:`snap ${(s.snap*100).toFixed(1)}¢`,fast:1}},
- lag(m,R,I,now){const s=I.snap;if(!s)return null;const sd=s.dP>=0?'YES':'NO',S=I[sd];if(!S)return null;const mv=Math.abs(s.dP),fol=sd==='YES'?s.jump:-s.jump,gap=S.fair-S.ask,why=[];
-  if(mv<0.05)why.push(`model moved ${(mv*100).toFixed(1)}¢ in a minute (needs 5¢)`);else if(fol>0.5*mv)why.push('contract already caught up');
-  if(gap<0.04)why.push(`model only ${c1(gap)} over the ask (needs 4¢)`);if(!(S.ask>=0.10&&S.ask<=0.90))why.push('price outside 10–90¢');if(sprC(m)>3)why.push(`spread ${sprC(m)}¢`);
-  const minT=m.tf==='15m'?120:300;if(R.tau<minT)why.push(`under ${minT/60} min left`);
-  return{sd,why,score:gap,plan:{tp:r2(S.ask+Math.max(0.03,Math.round(gap*60)/100)),sl:r2(S.ask-0.05),te:now+(m.tf==='15m'?120000:240000)},note:`gap ${c1(gap)}`,fast:1}},
- spk(m,R,I,now){const s=I.snap;if(!s)return null;const j=s.jump,sd=j>0?'NO':'YES',ask=askOf(m,sd),why=[];
-  if(Math.abs(j)<0.08)why.push(`1-min move ${j>=0?'+':''}${(j*100).toFixed(1)}¢ (needs ±8¢)`);if(!(ask>=0.10&&ask<=0.90))why.push('price outside 10–90¢');if(sprC(m)>3)why.push(`spread ${sprC(m)}¢`);
-  const minT=m.tf==='15m'?180:480;if(R.tau<minT)why.push(`under ${minT/60} min left`);
-  return{sd,why,score:Math.abs(j),plan:{tp:r2(ask+0.04),sl:r2(ask-0.06),te:now+(m.tf==='15m'?120000:240000)},note:`jump ${(j*100).toFixed(1)}¢`,fast:1}},
- hf(m,R,I,now){if(m.tf!=='1h'||m.asset!=='BTC'||m.type!=='above')return null;const tl=R.tau/60;if(tl<13.5||tl>16.5)return null;let best=null;
-  for(const sd of['YES','NO']){const a=askOf(m,sd);if(a>=0.75&&a<=0.97&&(!best||a>best.a))best={sd,a}}if(!best)return null;const why=[];
-  if(sprC(m)>3)why.push(`spread ${sprC(m)}¢ (needs ≤3¢)`);const mo=favMom(m.asset,best.sd,now);if(mo==null)why.push('warming up (needs 5 min of prices)');else if(mo<-0.5)why.push('price moving toward the strike');
-  return{sd:best.sd,why,score:best.a,plan:{},note:`favorite at ${c1(best.a)}, 15 min left`,grp:'hf|'+m.asset+'|'+m.close}},
- sfav(m,R,I,now){if(m.tf!=='1h'||m.asset!=='BTC'||m.type!=='above')return null;const s=I.snap;if(!s)return null;const j=s.jump,sd=j>0?'YES':'NO',ask=askOf(m,sd),why=[];
-  if(Math.abs(j)<0.08)why.push(`1-min move ${j>=0?'+':''}${(j*100).toFixed(1)}¢ (needs ±8¢)`);if(!(ask>=0.75&&ask<=0.97))why.push(`${sd} costs ${c1(ask)} (needs 75–97¢)`);if(sprC(m)>3)why.push(`spread ${sprC(m)}¢`);
-  if(R.tau<480||R.tau>1800)why.push('needs 8–30 min left');
-  return{sd,why,score:Math.abs(j),plan:{},note:`rode a ${(j*100).toFixed(1)}¢ spike`,grp:'sfav|'+m.asset+'|'+m.close}},
- brk(m,R,I,now){if(m.tf!=='15m'||I.mom==null)return null;const mo=I.mom,sd=mo>=0?'YES':'NO',ask=askOf(m,sd),f=I.flow,p=I.press,why=[];
-  if(Math.abs(mo)<1.2)why.push(`momentum ${mo>=0?'+':''}${mo.toFixed(1)}σ (needs ±1.2σ)`);
-  const fs=f&&f.y+f.n>=20?(sd==='YES'?f.fl:-f.fl):null;if(fs==null)why.push('fewer than 20 contracts traded in 2 min');else if(fs<0.3)why.push('takers not confirming');
-  const ps=p?(sd==='YES'?p.pr:-p.pr):null;if(ps!=null&&ps<0)why.push('book leaning the other way');
-  if(!(ask>=0.30&&ask<=0.70))why.push('price outside 30–70¢');if(sprC(m)>2)why.push(`spread ${sprC(m)}¢`);if(R.tau<240||R.tau>720)why.push('needs 4–12 min left');
-  return{sd,why,score:Math.abs(mo),plan:{tp:r2(ask+0.06),sl:r2(ask-0.05),te:now+240000},note:`momentum ${mo.toFixed(1)}σ`,fast:1}},
- lock(m,R,I,now){if(m.type==='range'||R.tau>75||R.tau<8)return null;const sd=R.P>=0.5?'YES':'NO',fair=sd==='YES'?R.P:1-R.P,ask=askOf(m,sd),why=[];
-  if(fair<0.97)why.push(`model ${pctS(fair)} (needs 97%)`);if(!(ask>0&&ask<=0.95))why.push(`ask ${c1(ask)} (needs ≤95¢)`);if(sprC(m)>3)why.push(`spread ${sprC(m)}¢`);
-  return{sd,why,score:fair-ask,plan:{},note:`model ${pctS(fair)} vs ${c1(ask)}`,fast:1}},
- lot(m,R,I,now){const L=TBL.tl[tfKey(m.tf)][0],x=Math.floor(m.tf==='1d'?R.tau/3600:R.tau/60);let best=null;
-  for(const sd of['YES','NO']){const a=askOf(m,sd);if(a>=0.01&&a<=0.05&&(!best||a>best.a))best={sd,a}}if(!best)return null;const why=[];
-  if(x<L[0]||x>L[1])why.push(`only with ${L[0]}–${L[1]} ${m.tf==='1d'?'h':'min'} left`);if(!(bidOf(m,best.sd)>0))why.push('no bid to sell into');
-  const tp=Math.min(0.99,Math.ceil(best.a*200-1e-9)/100);return{sd:best.sd,why,score:best.a,plan:{tp},note:`${c1(best.a)} → sell at ${c1(tp)}`,grp:'lot|'+m.asset+'|'+m.tf+'|'+m.close}}};
-function scEnter(k,m,R,x,now){const px=askOf(m,x.sd);if(!(px>0&&px<1))return null;const C=Math.max(1,Math.floor((cfg.scStake||100)/px)),fee=feeFor(m,px,C),p=x.plan||{};
- const r={k:'t',strat:k,id:m.id,v:'K',a:m.asset,tf:m.tf,sl:m.ticker,cl:m.close,t:now,sd:x.sd,px,fee,cost:px+fee,C,tp:p.tp!=null?Math.min(0.99,p.tp):null,slx:p.sl!=null&&p.sl>0?p.sl:null,te:p.te??null,grp:x.grp||m.id,
-  q:R.q??null,P:R.P??null,mid:R.mid??null,e:null,call:STR[k]?STR[k].n:k,why:x.note||'',o:null,pnl:null,ds:desc(m)};
- LED.push(r);saveLed();if(cfg.scAlert||m.id===SC.id){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}toast(`${STR[k]?.ic||''} ${STR[k]?.n||k} (paper): BUY ${sideName(m,x.sd)} ${desc(m)} @ ${c1(px)}`)}return r}
+/* ---- practice trades: live-book check and exits ---- */
 // Paper buys re-check the live order book first. Kalshi reprices within about a second of the coin moving, so a quote even a few
 // seconds old can show a price that is already gone. If the signal no longer holds on the live book, the buy is skipped and counted.
 async function liveBook(id){await scBook(id);const m=MK.get(id);return m&&Date.now()-(m.bt||0)<2500?m:null}
-async function kTop(tk){const d=await kget(`/markets/${tk}/orderbook?depth=3`);const ob=d.orderbook_fp||d.orderbook||{},pp=v=>{v=+v;return v>1?v/100:v};
- const top=a=>{const r=(a||[]).map(x=>[pp(x[0]),+x[1]]).filter(x=>x[0]>0&&x[0]<1&&x[1]>0).sort((p,q)=>p[0]-q[0]);return r.length?r[r.length-1][0]:0};
- const yb=top(ob.yes_dollars||ob.yes),nb=top(ob.no_dollars||ob.no);return{yb,nb,ya:nb?Math.round((1-nb)*100)/100:1,na:yb?Math.round((1-yb)*100)/100:1}}
-function missNote(k,id,why){const now=Date.now(),q=k+'|'+id;if(MISSK[q]>now)return;MISSK[q]=now+60000;const z=MISS[k]=MISS[k]||{n:0};z.n++;z.t=now;z.why=String(why||'').slice(0,90);try{store.set('fl.miss',MISS)}catch(e){}}
-async function scLive(k,id,sd,ck){const m=await liveBook(id);if(!m){missNote(k,id,'no live order book');SCOOL[ck]=Date.now()+60000;return}const now=Date.now();if(m.close<=now||!stOn(k))return;
- if(spotAge(m.asset)>5000){missNote(k,id,'coin price feed stale');return}
- let R=null,x=null;try{R=evaluate(m,now);if(R&&R.P!=null&&R.mid!=null)x=SE[k](m,R,scInd(m,R,now,false),now)}catch(e){}
- if(!x||x.why.length||x.sd!==sd){missNote(k,id,x&&x.why.length?x.why[0]:'signal gone on the live book');SCOOL[ck]=now+60000;return}
- if(LED.some(r=>r.k==='t'&&r.o==null&&r.strat===k&&(r.grp||r.id)===(x.grp||m.id)))return;
- const r=scEnter(k,m,R,x,now);if(r)SCOOL[ck]=now+(m.tf==='15m'?120000:300000)}
-function scRun(now,res){if(!cfg.worker||!cfg.showKalshi)return;const open=LED.filter(r=>r.k==='t'&&r.o==null&&r.strat);const by={};for(const r of open)(by[r.strat]=by[r.strat]||[]).push(r);const out={};
- for(const R of res){const m=R.m;if(m.v!=='K'||m.man||m.close<=now||R.P==null||R.mid==null||!['15m','1h','1d'].includes(m.tf))continue;
-  const age=now-(m.bt||0),slow=age>(m.tf==='15m'?9000:m.tf==='1h'?25000:70000),spot=spotAge(m.asset)>5000;const I=scInd(m,R,now,false);
-  for(const s of STRATS){if(!s.tfs.includes(m.tf))continue;let x=null;try{x=SE[s.k](m,R,I,now)}catch(e){}if(!x)continue;
-   if(spot)x.why.unshift('coin price feed stale');else if(slow||(x.fast&&age>4500))x.why.unshift(`quotes ${Math.round(age/1000)}s old${x.fast?' (needs live order book)':''}`);
-   (out[s.k]=out[s.k]||[]).push({m,R,x})}}
- SCLAST=out;
- for(const s of STRATS){if(!stOn(s.k))continue;const L=(out[s.k]||[]).filter(e=>!e.x.why.length);if(!L.length)continue;const mine=by[s.k]=by[s.k]||[];const G={};
-  for(const e of L){const g=e.x.grp||e.m.id;if(!G[g]||(e.x.score??0)>(G[g].x.score??0))G[g]=e}
-  for(const[g,e]of Object.entries(G)){const pk=s.k+'|'+g,np=Object.keys(PEND).filter(q=>q.startsWith(s.k+'|')).length;if(mine.length+np>=4)break;if(PEND[pk]||mine.some(r=>(r.grp||r.id)===g))continue;const ck=s.k+'|'+e.m.id;if(SCOOL[ck]>now)continue;
-   PEND[pk]=1;SCOOL[ck]=now+15000;scLive(s.k,e.m.id,e.x.sd,ck).finally(()=>{delete PEND[pk]})}}}
 // Paper exits: targets are resting sells (filled once the bid reaches them, maker fee); stops and time stops sell at the bid (taker fee)
 function scExits(now){for(const r of LED){if(r.k!=='t'||r.o!=null||r.xp!=null||(r.tp==null&&r.slx==null&&r.te==null))continue;const m=MK.get(r.id);if(!m||now>=m.close)continue;
  if(now-(m.bt||0)>(m.tf==='15m'?10000:30000))continue;const bid=bidOf(m,r.sd);if(!(bid>0))continue;let xr=null,xp=null,xf=0;
  if(r.tp!=null&&bid>=r.tp-1e-9){xr='target';xp=r.tp;xf=makerFee(m,xp,r.C)}else if(r.slx!=null&&bid<=r.slx+1e-9){xr='stop';xp=bid;xf=feeFor(m,xp,r.C)}else if(r.te!=null&&now>=r.te){xr='time';xp=bid;xf=feeFor(m,xp,r.C)}
- if(xr){Object.assign(r,{xp,xt:now,xr,xfee:xf,o:'x',pnl:r.C*(xp-r.px)-r.C*r.fee-r.C*xf});saveLed();if(r.strat==='tix'||m.id===SC.id&&cfg.scAlert)toast(`${r.strat==='tix'?'✋ Scalp':STR[r.strat]?.n||''} closed (${xr}): ${r.pnl>=0?'+':''}${usd(r.pnl)}`)}}}
+ if(xr){Object.assign(r,{xp,xt:now,xr,xfee:xf,o:'x',pnl:r.C*(xp-r.px)-r.C*r.fee-r.C*xf});saveLed();if(cfg.scAlert||m.id===SC.id){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}toast(`✋ Practice trade closed (${XR[xr]||xr}): ${r.pnl>=0?'+':''}${usd(r.pnl)}`)}}}}
 function scCloseTrade(t){const r=LED.find(x=>x.k==='t'&&x.t===t&&x.o==null);if(!r)return;const m=MK.get(r.id);if(!m){toast('That market is not loaded right now');return}const bid=bidOf(m,r.sd);if(!(bid>0)){toast('No bid to sell into');return}
  const xf=feeFor(m,bid,r.C);Object.assign(r,{xp:bid,xt:Date.now(),xr:'manual',xfee:xf,o:'x',pnl:r.C*(bid-r.px)-r.C*r.fee-r.C*xf});saveLed();toast(`Closed at ${c1(bid)}: ${r.pnl>=0?'+':''}${usd(r.pnl)}`)}
 
@@ -1108,75 +690,71 @@ function scFocus(now){const L=scMarkets(SC.a,SC.tf,now);let R=L.find(R=>R.m.id==
  return R}
 function scHeadHTML(R,I,now){const m=R.m,f=I.flow,d=m.depth&&now-m.depth.t<20000?m.depth:null,q=now-(m.bt||0);
  return `<div class="card" style="padding:10px"><div class="top"><div><span class="ven K">KALSHI ${m.tf==='1d'?'DAILY':m.tf==='1h'?'HOURLY':'15 MIN'}</span><b>${esc(desc(m))}</b>
- <div class="muted">closes ${etT(m.close)} · spread ${sprC(m)}¢${d?` · size ${Math.floor(d.YES)} / ${Math.floor(d.NO)}`:''}${f&&f.last?` · last trade ${c1(f.last.y)} ${Math.max(0,Math.round((now-f.last.t)/1000))}s ago`:''}${q>12000?` · <span class="am">quotes ${Math.round(q/1000)}s old</span>`:''}</div></div><div class="tl">${left(R.tau)}</div></div>
- <div class="qrow"><button class="qbtn y ${SC.tix.sd==='YES'?'on':''}" data-qb="YES">BUY ${sideName(m,'YES')} ${c1(m.yesAsk)}<small>bid ${c1(m.yesBid)}${R.P!=null?' · fair '+pctS(R.P):''}</small></button><button class="qbtn n ${SC.tix.sd==='NO'?'on':''}" data-qb="NO">BUY ${sideName(m,'NO')} ${c1(m.noAsk)}<small>bid ${c1(m.noBid)}${R.P!=null?' · fair '+pctS(1-R.P):''}</small></button></div>
- <div class="call ${callCls(R.call)}" style="margin-top:8px">${esc(chCallTxt(R))}</div></div>`}
+ <div class="muted">closes ${etT(m.close)} · gap between buy and sell ${sprC(m)}¢${d?` · ${Math.floor(d.YES)} / ${Math.floor(d.NO)} contracts available`:''}${f&&f.last?` · last trade ${c1(f.last.y)} ${Math.max(0,Math.round((now-f.last.t)/1000))}s ago`:''}${q>12000?` · <span class="am">quotes ${Math.round(q/1000)}s old</span>`:''}</div></div><div class="tl">${left(R.tau)}</div></div>
+ <div class="qrow"><button class="qbtn y ${SC.tix.sd==='YES'?'on':''}" data-qb="YES">BUY ${sideName(m,'YES')} ${c1(m.yesAsk)}<small>sell now ${c1(m.yesBid)}${R.P!=null?' · fair '+pctS(R.P):''}</small></button><button class="qbtn n ${SC.tix.sd==='NO'?'on':''}" data-qb="NO">BUY ${sideName(m,'NO')} ${c1(m.noAsk)}<small>sell now ${c1(m.noBid)}${R.P!=null?' · fair '+pctS(1-R.P):''}</small></button></div>
+ <div class="call ${R.edge!=null&&R.edge>=0.02?'PAPER':'WAIT'}" style="margin-top:8px;font-weight:600">${esc(chCallTxt(R))}</div></div>`}
 function scTiles(m,R,I,now){if(R.P==null)return`<div class="tile" style="grid-column:1/-1"><span>Indicators</span><b>…</b><i>${esc(R.reason||'loading coin prices and volatility')}</i></div>`;
  const t=[],T=(l,v,s,c)=>t.push(`<div class="tile ${c||''}"><span>${l}</span><b>${v}</b><i>${s}</i></div>`),sn=s=>sideName(m,s),sg=(v,d=1)=>(v>=0?'+':'')+v.toFixed(d);
- if(R.mid!=null){const gap=R.P-R.mid;T('Fair (model)',`${sn('YES')} ${pctS(R.P)}`,`market ${pctS(R.mid)} · ${Math.abs(gap)<0.005?'in line':(gap>0?sn('YES'):sn('NO'))+' '+c1(Math.abs(gap))+' cheap'}`,Math.abs(gap)>=0.03?'a':'')}
- else T('Fair (model)',`${sn('YES')} ${pctS(R.P)}`,'no two-sided market right now','');
+ if(R.mid!=null){const gap=R.P-R.mid;T('Fair chance',`${sn('YES')} ${pctS(R.P)}`,`market says ${pctS(R.mid)} · ${Math.abs(gap)<0.005?'agrees':(gap>0?sn('YES'):sn('NO'))+' looks '+c1(Math.abs(gap))+' cheap'}`,Math.abs(gap)>=0.03?'a':'')}
+ else T('Fair chance',`${sn('YES')} ${pctS(R.P)}`,'no two-sided market right now','');
  const he=['YES','NO'].map(s=>I[s]&&I[s].tr?{s,e:I[s].hEdge,tr:I[s].tr}:null).filter(Boolean).sort((p,q)=>q.e-p.e);
- if(he.length){const b=he[0];T('Truth (history)',`${sn(b.s)} ${sg(b.e*100)}¢`,`${sn(b.s)} at ${c1(I[b.s].ask)} won ${pctS(b.tr.w)} · ${b.tr.ne.toLocaleString()} ${m.tf==='15m'?'markets':m.tf==='1h'?'hours':'days'}`,b.e>=0.005?'g':b.e<-0.02?'r':'')}
- else T('Truth (history)','–',R.tau<60?'not in the final minute':m.type==='range'?'not built for range contracts':'not enough history at this price & time','');
- const th=m.tf==='15m'?0.07:0.06;if(I.snap){const s=I.snap.snap;T('Snap (1 min)',`${sg(s*100)}¢`,Math.abs(s)<0.02?'moving in step with the coin':s>0?`${sn('YES')} ran ahead of ${m.asset}`:`${sn('YES')} fell further than ${m.asset}`,Math.abs(s)>=th?'a':'')}
- else T('Snap (1 min)','–','needs a minute of live prices','');
- if(I.theta!=null)T('Θ decay',`${sg(I.theta*100,2)}¢/min`,`${sn('YES')} if ${m.asset} sits still`,'');
- if(I.delta!=null)T(`Δ per $${I.dS}`,`${sg(I.delta*100)}¢`,`${sn('YES')} move per $${I.dS} of ${m.asset}`,'c');
- if(I.z!=null&&isFinite(I.z))T('Z to strike',`${sg(I.z,2)}σ`,I.zr?'to the nearer edge of the range':`${m.asset} ${I.z>=0?'above':'below'} · ±${(I.sd*100).toFixed(2)}% expected to close`,Math.abs(I.z)>=2?'a':'');
- const p=I.press;T('Pressure',p?sg(p.pr,2):'–',p?`${sn('YES')} bids ${Math.round(p.dy).toLocaleString()} vs ${sn('NO')} ${Math.round(p.dn).toLocaleString()} (3¢ deep)`:'order book loading','');
- const f=I.flow;T('Flow (2 min)',f&&f.y+f.n>0?sg(f.fl,2):'–',f?(f.y+f.n>0?`${Math.round(f.rate).toLocaleString()}/min · takers buying ${f.fl>=0?sn('YES'):sn('NO')}`:'no trades in 2 min'):'trade tape loading',f&&Math.abs(f.fl)>=0.5&&f.y+f.n>=20?'a':'');
- const h=HEAT[m.asset+'|'+m.tf]||HEAT[m.asset+'|1h'];T('Heat',h?h.k.toFixed(2)+'×':'–',h?(h.k>1.1?'market pricing more movement than the coin makes':h.k<0.9?'market pricing less movement than the coin makes':'market and coin volatility agree'):'needs strikes near 50¢',h&&(h.k>1.2||h.k<0.85)?'a':'');
+ if(he.length){const b=he[0];T('History check',`${sn(b.s)} ${sg(b.e*100)}¢`,`in past markets, ${sn(b.s)} at ${c1(I[b.s].ask)} won ${pctS(b.tr.w)} · ${b.tr.ne.toLocaleString()} ${m.tf==='15m'?'markets':m.tf==='1h'?'hours':'days'}`,b.e>=0.005?'g':b.e<-0.02?'r':'')}
+ else T('History check','–',R.tau<60?'not in the final minute':m.type==='range'?'not built for range contracts':'not enough history at this price & time','');
+ const th=m.tf==='15m'?0.07:0.06;if(I.snap){const s=I.snap.snap;T('Contract vs coin',`${sg(s*100)}¢`,Math.abs(s)<0.02?'moving in step with the coin':s>0?`${sn('YES')} ran ahead of ${m.asset}`:`${sn('YES')} fell further than ${m.asset}`,Math.abs(s)>=th?'a':'')}
+ else T('Contract vs coin','–','needs a minute of live prices','');
+ if(I.theta!=null)T('Time decay',`${sg(I.theta*100,2)}¢/min`,`${sn('YES')} drift per minute if ${m.asset} doesn't move`,'');
+ if(I.delta!=null)T(`If ${m.asset} +$${I.dS}`,`${sg(I.delta*100)}¢`,`how much ${sn('YES')} should move`,'c');
+ if(I.z!=null&&isFinite(I.z))T('Distance to strike',`${sg(I.z,2)}×`,I.zr?'typical moves to the nearer edge of the range':`typical moves ${I.z>=0?'above':'below'} · ±${(I.sd*100).toFixed(2)}% is typical to the close`,Math.abs(I.z)>=2?'a':'');
+ const p=I.press;T('Order book lean',p?sg(p.pr,2):'–',p?`${Math.round(p.dy).toLocaleString()} waiting to buy ${sn('YES')} vs ${Math.round(p.dn).toLocaleString()} ${sn('NO')}`:'order book loading','');
+ const f=I.flow;T('Who\'s buying (2 min)',f&&f.y+f.n>0?sg(f.fl,2):'–',f?(f.y+f.n>0?`${Math.round(f.rate).toLocaleString()} contracts/min · mostly ${f.fl>=0?sn('YES'):sn('NO')}`:'no trades in 2 min'):'trade tape loading',f&&Math.abs(f.fl)>=0.5&&f.y+f.n>=20?'a':'');
+ const h=HEAT[m.asset+'|'+m.tf]||HEAT[m.asset+'|1h'];T('Priced-in swing',h?h.k.toFixed(2)+'×':'–',h?(h.k>1.1?'the market expects bigger moves than normal':h.k<0.9?'the market expects smaller moves than normal':'the market expects normal moves'):'needs strikes near 50¢',h&&(h.k>1.2||h.k<0.85)?'a':'');
  const sd=SC.tix.sd,S=I[sd];if(S){const g=S.ask<0.15?'x2':'+5',hh=touchH(m,S.ask,R.tau,g),mc=SC.mcT&&SC.mcT.k===m.id+sd+g&&now-SC.mcT.t<20000?SC.mcT:null;
-  T(`Touch ${g==='x2'?'2×':'+5¢'} · ${sn(sd)}`,hh?pctS(hh.p):mc?pctS(mc.p):'–',`${hh?'history':'model'} · from ${c1(S.ask)}${hh&&mc?` · model ${pctS(mc.p)}`:''}`,'')}
- if(I.mom!=null)T('Momentum 5m',`${sg(I.mom)}σ`,`${m.asset} ${I.mom>=0?'up':'down'} vs a normal 5 min`,Math.abs(I.mom)>=1.2?'a':'');
- if(I.lock)T('Lock (avg)',`${Math.round(I.lock.e)}/60 s in`,`${sn('YES')} needs the rest ≥ ${axP(I.lock.need)} · now ${axP(R.S)}`,'a');
+  T(`Chance ${sn(sd)} hits ${g==='x2'?'2×':'+5¢'}`,hh?pctS(hh.p):mc?pctS(mc.p):'–',`${hh?'history':'model'} · from ${c1(S.ask)}${hh&&mc?` · model ${pctS(mc.p)}`:''}`,'')}
+ if(I.mom!=null)T('Coin trend (5 min)',`${sg(I.mom)}×`,`${m.asset} ${I.mom>=0?'up':'down'}, compared with a normal 5 minutes`,Math.abs(I.mom)>=1.2?'a':'');
+ if(I.lock)T('Final-minute average',`${Math.round(I.lock.e)}/60 s in`,`${sn('YES')} needs the rest to average ≥ ${axP(I.lock.need)} · now ${axP(R.S)}`,'a');
  return t.join('')}
-function scStratHTML(m,R,now){const rows=[];
- for(const s of STRATS){if(!s.tfs.includes(m.tf))continue;const e=(SCLAST[s.k]||[]).find(x=>x.m.id===m.id),held=LED.find(r=>r.k==='t'&&r.strat===s.k&&r.id===m.id&&r.o==null);let b,txt;
-  if(held){b='<span class="fbad in">IN</span>';txt=`${sideName(m,held.sd)} ${held.C}× @ ${c1(held.px)}${held.tp!=null?` · target ${c1(held.tp)}`:''}${held.slx!=null?` · stop ${c1(held.slx)}`:''}${held.te?` · ${left(Math.max(0,(held.te-now)/1000))} left`:' · holding to settlement'}`}
-  else if(!stOn(s.k)){b='<span class="fbad wt">OFF</span>';txt='switched off (Lab or Settings)'}
-  else if(!e){b='<span class="fbad wt">—</span>';txt=R.mid==null?'one side has no bids right now':s.k==='lot'?'no 1–5¢ side on this market':s.k==='lock'?'final 75 seconds only':s.k==='tru'?'no history for this price & time':s.k==='brk'?'needs 5 min of coin prices':'needs a minute of live prices'}
-  else if(!e.x.why.length){b='<span class="fbad go">ENTRY</span>';txt=`${sideName(m,e.x.sd)} @ ${c1(askOf(m,e.x.sd))} · ${esc(e.x.note||'')}`}
-  else{b='<span class="fbad wt">WATCH</span>';txt=`${sideName(m,e.x.sd)} · ${esc(e.x.why.slice(0,2).join(' · '))}`}
-  rows.push(`<div class="frow">${b}<div style="flex:1;min-width:0"><b>${s.ic} ${esc(s.n)}</b><span class="ev ${s.ev}">${EVL[s.ev]}</span><div class="muted">${txt}</div></div></div>`)}
- return `<div class="card"><h2>Strategies on this market</h2><div class="muted">Paper only. They also run on every other loaded market; compare them in 🧪 Lab.</div>${rows.join('')}</div>`}
 function scTixPlan(R,now){const m=R.m,t=SC.tix,ask=askOf(m,t.sd),bid=bidOf(m,t.sd);if(!(ask>0&&ask<1))return null;const C=t.C>0?t.C:Math.max(1,Math.floor((cfg.scStake||100)/ask)),fee=feeFor(m,ask,C);
  let tp=t.tp>0?(t.tpu==='%'?Math.ceil(ask*(1+t.tp/100)*100-1e-9)/100:Math.round((ask+t.tp/100)*100)/100):null;if(tp!=null)tp=Math.min(0.99,tp);
  const sl=t.sl>0?Math.round((ask-t.sl/100)*100)/100:null;return{m,sd:t.sd,ask,bid,C,fee,tp,sl:sl!=null&&sl>0?sl:null,te:t.ts>0?now+t.ts*60000:null}}
 function scTix(R,now){const box=$('#scTix');box.hidden=false;const m=R.m,t=SC.tix;
  if(SC.tixK!==m.id+'|'+t.sd){SC.tixK=m.id+'|'+t.sd;
-  box.innerHTML=`<h2>✋ Scalp ticket (paper)</h2><div class="row"><button class="btn sm ${t.sd==='YES'?'':'alt'}" data-tsd="YES" style="flex:1">Buy ${sideName(m,'YES')}</button><button class="btn sm ${t.sd==='NO'?'':'alt'}" data-tsd="NO" style="flex:1">Buy ${sideName(m,'NO')}</button></div>
-  <div class="g2"><div><label>Contracts (0 = $${cfg.scStake||100} worth)</label><input id="txC" inputmode="numeric" value="${t.C||0}"></div><div><label>Target</label><div style="display:flex;gap:6px"><input id="txTp" inputmode="decimal" value="${t.tp}" style="flex:1;min-width:0"><select id="txTu" style="width:72px"><option value="c"${t.tpu==='c'?' selected':''}>+¢</option><option value="%"${t.tpu==='%'?' selected':''}>+%</option></select></div></div>
-  <div><label>Stop (¢ under entry, 0 = none)</label><input id="txSl" inputmode="decimal" value="${t.sl}"></div><div><label>Time stop (min, 0 = none)</label><input id="txTs" inputmode="decimal" value="${t.ts}"></div></div>
+  box.innerHTML=`<h2>✋ Practice ticket (paper)</h2><div class="muted">Pick a side, set how you'll get out, then tap Paper buy. Nothing is sent to Kalshi or Coinbase.</div><div class="row"><button class="btn sm ${t.sd==='YES'?'':'alt'}" data-tsd="YES" style="flex:1">Buy ${sideName(m,'YES')}</button><button class="btn sm ${t.sd==='NO'?'':'alt'}" data-tsd="NO" style="flex:1">Buy ${sideName(m,'NO')}</button></div>
+  <div class="g2"><div><label>How many contracts (0 = about $${cfg.scStake||100} worth)</label><input id="txC" inputmode="numeric" value="${t.C||0}"></div><div><label>Sell for profit at</label><div style="display:flex;gap:6px"><input id="txTp" inputmode="decimal" value="${t.tp}" style="flex:1;min-width:0"><select id="txTu" style="width:72px"><option value="%"${t.tpu==='%'?' selected':''}>+%</option><option value="c"${t.tpu==='c'?' selected':''}>+¢</option></select></div></div>
+  <div><label>Cut the loss if it drops (¢ below what you paid, 0 = never)</label><input id="txSl" inputmode="decimal" value="${t.sl}"></div><div><label>Sell anyway after (minutes, 0 = hold to the end)</label><input id="txTs" inputmode="decimal" value="${t.ts}"></div></div>
   <div id="txOut" class="det"></div><div class="row"><button class="btn" id="txGo" style="flex:1">Paper buy</button></div>`;
   const upd=()=>{t.C=Math.max(0,Math.floor(+$('#txC').value||0));t.tp=Math.max(0,+$('#txTp').value||0);t.tpu=$('#txTu').value;t.sl=Math.max(0,+$('#txSl').value||0);t.ts=Math.max(0,+$('#txTs').value||0);store.set('fl.tix',{...t});SC.mcK='';scTixOut(SC.R,Date.now())};
   for(const id of['txC','txTp','txTu','txSl','txTs']){$('#'+id).oninput=upd;$('#'+id).onchange=upd}$('#txGo').onclick=scTixBuy}
  scTixOut(R,now)}
-function scTixOut(R,now){const o=$('#txOut');if(!o||!R)return;const p=scTixPlan(R,now),m=R.m;if(!p){o.innerHTML='<span class="bad">No ask to buy at right now.</span>';return}
+function scTixOut(R,now){const o=$('#txOut');if(!o||!R)return;const p=scTixPlan(R,now),m=R.m;if(!p){o.innerHTML='<span class="bad">Nothing to buy at right now (no sellers on this side).</span>';return}
  const xf=p.tp!=null?makerFee(m,p.tp,p.C):0,be=Math.ceil((p.ask+p.fee+xf)*100-1e-9)/100;const g=SC.tix.tpu==='%'?({50:'x1.5',100:'x2'})[SC.tix.tp]:({3:'+3',5:'+5',10:'+10'})[SC.tix.tp],hh=touchH(m,p.ask,R.tau,g);
  const key=[m.id,p.sd,p.ask,p.tp,p.sl,SC.tix.ts].join('|');if(SC.mcK!==key||now-(SC.mc?.t||0)>8000){SC.mcK=key;SC.mc={t:now,...(scMC(m,R,p.sd,p.ask,p.tp,p.sl,p.te,800)||{})}}const mc=SC.mc;
- o.innerHTML=`Buy <b>${p.C}× ${sideName(m,p.sd)} @ ${c1(p.ask)}</b> = <b>${usd(p.C*(p.ask+p.fee))}</b> incl. ${c1(p.fee)}/contract fee<br>
- Target <b>${p.tp!=null?c1(p.tp):'none'}</b>${p.sl!=null?` · stop <b>${c1(p.sl)}</b>`:''}${p.te?` · out after <b>${SC.tix.ts} min</b>`:''} · break-even sell <b>${c1(be)}</b><br>
- ${p.tp!=null?`At target: <b class="ok">${usd(p.C*(p.tp-p.ask-p.fee)-p.C*xf)}</b>`:''}${p.sl!=null?` · at stop: <b class="bad">${usd(p.C*(p.sl-p.ask-p.fee)-p.C*feeFor(m,p.sl,p.C))}</b>`:''}<br>
- ${mc&&mc.pT!=null?`Simulated: target first <b class="ok">${pctS(mc.pT)}</b>${p.sl!=null?` · stop first <b class="bad">${pctS(mc.pS)}</b>`:''} · neither ${pctS(mc.pX)} · EV <b class="${mc.ev>=0?'ok':'bad'}">${(mc.ev>=0?'+':'')+(mc.ev*100).toFixed(1)}¢</b> per contract`:'Simulation needs the coin price and volatility'}
- ${hh?`<br>History: from this price and time left, the bid reached ${g[0]==='x'?g.slice(1)+'×':g+'¢'} ${pctS(hh.p)} of the time (${hh.n.toLocaleString()} cases)`:''}
- <br><span class="muted">The simulation keeps today's gap between market and model and a ${c1(Math.max(0.005,(m.yesAsk-m.yesBid)/2))} half-spread. Paper only: nothing goes to Kalshi.</span>`}
+ const sd=sideName(m,p.sd),spr=sprC(m),minT=m.tf==='15m'?5:10,tl=R.tau/60,ok=(c,t)=>`<div class="chk2"><span class="${c?'ok':'bad'}">${c?'✓':'✗'}</span><span>${t}</span></div>`;
+ const chk=ok(spr<=2,`Gap between buy and sell is ${spr}¢ (2¢ or less is good)`)+ok(tl>=minT,`${left(R.tau)} left (want ${minT}+ minutes; near the close prices jump and bots win)`)+ok(p.ask>=0.10&&p.ask<=0.90,`Price ${c1(p.ask)} (10–90¢ is best; outside that, fees and the gap eat the trade)`)+(mc&&mc.ev!=null?ok(mc.ev>=0,`Simulated average result ${(mc.ev>=0?'+':'')+(mc.ev*100).toFixed(1)}¢ per contract (should not be negative)`):'');
+ o.innerHTML=`<b>Before you buy</b>${chk}
+ <div style="margin-top:8px"><b>The trade</b><br>You pay <b>${usd(p.C*(p.ask+p.fee))}</b>: ${p.C} ${sd} contracts at ${c1(p.ask)} + ${c1(p.fee)} fee each${cfg.venue==='coinbase'?' (Coinbase estimate)':''}.<br>
+ If ${sd} wins at the close each contract pays $1, so holding to the end makes <b class="ok">${usd(p.C*(1-p.ask-p.fee))}</b> or loses <b class="bad">${usd(p.C*(p.ask+p.fee))}</b>.</div>
+ <div style="margin-top:8px"><b>Your exit plan</b><br>${p.tp!=null?`Sell for profit at <b>${c1(p.tp)}</b>: a sell order waits there and fills when someone bids ${c1(p.tp)} → <b class="ok">${usd(p.C*(p.tp-p.ask-p.fee)-p.C*xf)}</b>.<br>`:'No profit target: you hold until you sell or the close.<br>'}
+ ${p.sl!=null?`If the sell price drops to <b>${c1(p.sl)}</b>, sell → <b class="bad">${usd(p.C*(p.sl-p.ask-p.fee)-p.C*feeFor(m,p.sl,p.C))}</b>.<br>`:'No stop: if it goes against you, you ride it to the close or sell by hand.<br>'}
+ ${p.te?`After <b>${SC.tix.ts} min</b> with neither, sell at whatever the sell price is.<br>`:''}To break even you need to sell at <b>${c1(be)}</b> or better.</div>
+ ${mc&&mc.pT!=null?`<div style="margin-top:8px"><b>Fairline's simulation</b><br>${p.tp!=null?`Target first <b class="ok">${pctS(mc.pT)}</b>`:''}${p.sl!=null?` · stop first <b class="bad">${pctS(mc.pS)}</b>`:''}${p.tp!=null||p.sl!=null?` · neither ${pctS(mc.pX)}`:''} · average result <b class="${mc.ev>=0?'ok':'bad'}">${(mc.ev>=0?'+':'')+(mc.ev*100).toFixed(1)}¢</b> per contract</div>`:'<div class="muted" style="margin-top:8px">Simulation needs the coin price and volatility.</div>'}
+ ${hh?`<div class="muted">History: from this price and time left, the sell price reached ${g[0]==='x'?g.slice(1)+'×':g+'¢'} ${pctS(hh.p)} of the time (${hh.n.toLocaleString()} cases).</div>`:''}
+ <div class="warn" style="margin-top:8px">Tested: +20% targets on BTC/ETH 15-minute and hourly contracts filled 40–80% of the time, but those trades lost 9–19% on average (Sep 25–Dec 4, 2026). A high hit rate isn't the same as making money.</div>`}
 async function scTixBuy(){const R0=SC.R;if(!R0||PEND.tix)return;const id=R0.m.id,a0=askOf(R0.m,SC.tix.sd);PEND.tix=1;let m=null;try{m=await liveBook(id)}finally{delete PEND.tix}
  if(!m){toast('Could not reach the live order book: try again');return}const now=Date.now(),R=evaluate(m,now),p=scTixPlan(R,now);if(!p){toast('No ask to buy right now');return}
  LED.push({k:'t',strat:'tix',id:m.id,v:'K',a:m.asset,tf:m.tf,sl:m.ticker,cl:m.close,t:now,sd:p.sd,px:p.ask,fee:p.fee,cost:p.ask+p.fee,C:p.C,tp:p.tp,slx:p.sl,te:p.te,grp:m.id,q:R.q??null,P:R.P??null,mid:R.mid??null,e:null,call:'SCALP',why:'manual',o:null,pnl:null,ds:desc(m)});saveLed();
- try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}toast(`✋ Paper scalp: ${p.C}× ${sideName(m,p.sd)} @ ${c1(p.ask)}${Math.abs(p.ask-a0)>=0.005?` (live price; screen showed ${c1(a0)})`:''}${p.tp!=null?' → '+c1(p.tp):''}`);scRender(now)}
-function scPosHTML(now){const open=LED.filter(r=>r.k==='t'&&r.o==null&&(r.strat==='tix'||(r.strat&&(r.tp!=null||r.te!=null)))),done=LED.filter(r=>r.k==='t'&&r.strat==='tix'&&r.pnl!=null).slice(-5).reverse();
+ try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}toast(`✋ Practice buy: ${p.C} ${sideName(m,p.sd)} at ${c1(p.ask)}${Math.abs(p.ask-a0)>=0.005?` (live price; the screen showed ${c1(a0)})`:''}${p.tp!=null?' · selling at '+c1(p.tp):''}`);scRender(now)}
+function scPosHTML(now){const open=LED.filter(r=>r.k==='t'&&r.o==null&&r.strat==='tix'),done=LED.filter(r=>r.k==='t'&&r.strat==='tix'&&r.pnl!=null).slice(-5).reverse();
  if(!open.length&&!done.length)return'';
- const row=r=>{const m=MK.get(r.id),bid=m?bidOf(m,r.sd):0,u=bid>0?r.C*(bid-r.px-r.fee)-r.C*feeFor(m,bid,r.C):null,st=STR[r.strat]||{ic:'✋',n:'Your scalp'};
-  return `<div class="pos"><div class="top"><div style="min-width:0"><b>${st.ic} ${esc(st.n)} · ${r.sd} ${r.C}× @ ${c1(r.px)}</b><div class="muted">${esc(r.ds)}${r.tp!=null?` · target ${c1(r.tp)}`:''}${r.slx!=null?` · stop ${c1(r.slx)}`:''}${r.te?` · ${left(Math.max(0,(r.te-now)/1000))} to time stop`:''}</div></div>
+ const row=r=>{const m=MK.get(r.id),bid=m?bidOf(m,r.sd):0,u=bid>0?r.C*(bid-r.px-r.fee)-r.C*feeFor(m,bid,r.C):null,st={ic:'✋',n:'Your trade'};
+  return `<div class="pos"><div class="top"><div style="min-width:0"><b>${st.ic} ${esc(st.n)} · ${r.sd} ${r.C}× @ ${c1(r.px)}</b><div class="muted">${esc(r.ds)}${r.tp!=null?` · selling at ${c1(r.tp)}`:''}${r.slx!=null?` · stop ${c1(r.slx)}`:''}${r.te?` · sells in ${left(Math.max(0,(r.te-now)/1000))}`:''}</div></div>
   <div class="tl ${u==null?'':u>=0?'ok':'bad'}">${u==null?'–':(u>=0?'+':'')+usd(u)}<div class="muted" style="font-size:10.5px">bid ${bid>0?c1(bid):'–'}</div></div></div>
-  <div class="row" style="margin-top:6px">${r.strat==='tix'?`<button class="btn sm red" data-xclose="${r.t}">Close at bid</button>`:''}${m&&r.id!==SC.id?`<button class="btn sm alt" data-lad2="${esc(r.id)}">Chart it</button>`:''}</div></div>`};
- return `<div class="card"><h2>Open scalps</h2>${open.length?open.map(row).join(''):'<div class="muted">None open.</div>'}${done.length?'<h3>Your last scalps</h3>'+done.map(r=>`<div class="frow"><span class="fbad ${r.pnl>=0?'go':'wt'}">${r.pnl>=0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>${r.sd} · ${esc(r.ds)}</b><div class="muted">${r.C}× @ ${c1(r.px)} → ${r.xp!=null?c1(r.xp)+' ('+r.xr+')':'settled'}</div></div><div class="tl ${r.pnl>=0?'ok':'bad'}">${(r.pnl>=0?'+':'')+usd(r.pnl)}</div></div>`).join(''):''}</div>`}
+  <div class="row" style="margin-top:6px">${r.strat==='tix'?`<button class="btn sm red" data-xclose="${r.t}">Sell now at ${bid>0?c1(bid):'the bid'}</button>`:''}${m&&r.id!==SC.id?`<button class="btn sm alt" data-lad2="${esc(r.id)}">Chart it</button>`:''}</div></div>`};
+ return `<div class="card"><h2>Your open trades</h2>${open.length?open.map(row).join(''):'<div class="muted">None open.</div>'}${done.length?'<h3>Your last trades</h3>'+done.map(r=>`<div class="frow"><span class="fbad ${r.pnl>=0?'go':'wt'}">${r.pnl>=0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>${r.sd} · ${esc(r.ds)}</b><div class="muted">${r.C}× @ ${c1(r.px)} → ${r.xp!=null?c1(r.xp)+' ('+r.xr+')':'settled'}</div></div><div class="tl ${r.pnl>=0?'ok':'bad'}">${(r.pnl>=0?'+':'')+usd(r.pnl)}</div></div>`).join(''):''}</div>`}
 function scLadHTML(R,now){const m0=R.m,a=m0.asset,L=SC.tf==='1d'?DLAD[a]:HL[a+'|above'];if(!L||!L.ms||!L.ms.length)return'';
  const rows=L.ms.map(x=>({tk:x.ticker,K:+x.floor_strike,b:+x.yes_bid_dollars,a:+x.yes_ask_dollars})).filter(x=>x.K&&x.b>0&&x.a<1&&x.a-x.b<=0.10).sort((p,q)=>q.K-p.K);if(!rows.length)return'';
  const S=R.S;let i0=rows.findIndex(x=>x.K<=S);if(i0<0)i0=rows.length;const lo=Math.max(0,i0-8),sl=rows.slice(lo,i0+8),tau=(L.close-now)/1000,tf=SC.tf==='1d'&&tau>3900?'1d':'1h',pins=scPins();
  const mm=K=>({type:'above',K,close:L.close,A:60,basis:cfg.bBrti,tf,v:'K'}),fk=p=>feeFor({v:'K'},p,100);
- return `<div class="card"><h2>${a} ladder · ${etT(L.close)}${SC.tf==='1d'&&L.open&&L.close-L.open>30*3600000?' (weekly)':''}</h2><div class="muted">Tap a strike to chart and scalp it. "History" = the cheaper side by Truth, after the fee.</div>
+ return `<div class="card"><h2>${a} ladder · ${etT(L.close)}${SC.tf==='1d'&&L.open&&L.close-L.open>30*3600000?' (weekly)':''}</h2><div class="muted">Each row is a target price for the close. Tap one to chart and trade it. "Fair" = Fairline's chance the coin ends above it. "History" = which side past markets say was cheaper, after the fee.</div>
  <table class="lad"><tr><th>Strike</th><th>YES bid/ask</th><th>Fair</th><th>History</th></tr>${sl.map((x,i)=>{const id='K:'+x.tk,P=R.x?modelP(mm(x.K),{...R.x,mKnown:null}):null;
   const ty=truth(mm(x.K),'YES',x.a,tau),tn=truth(mm(x.K),'NO',Math.round((1-x.b)*100)/100,tau),ey=ty?ty.w-x.a-fk(x.a):null,en=tn?tn.w-(1-x.b)-fk(1-x.b):null;
   const best=ey==null&&en==null?null:(en==null||(ey!=null&&ey>en))?['YES',ey]:['NO',en];
@@ -1184,18 +762,18 @@ function scLadHTML(R,now){const m0=R.m,a=m0.asset,L=SC.tf==='1d'?DLAD[a]:HL[a+'|
 function scRender(now){if($('#t-sc').hidden)return;const coins=act().filter(a=>a==='BTC'||a==='ETH');
  if(!coins.length){$('#scHead').innerHTML='<div class="card muted">Turn on BTC or ETH in Settings.</div>';return}if(!coins.includes(SC.a))SC.a=coins[0];
  const k=coins.join()+'|'+SC.a+'|'+SC.tf+'|'+SC.side+'|'+SC.zoom;
- if(SC.ck!==k){SC.ck=k;$('#scTf').innerHTML=[['15m','15 min'],['1h','Hourly'],['1d','Daily 5pm']].map(([t,l])=>`<button data-stf="${t}" class="${SC.tf===t?'on':''}">${l}</button>`).join('')+'<span style="flex:0 0 8px"></span>'+coins.map(a=>`<button data-sca="${a}" class="${SC.a===a?'on':''}">${a}</button>`).join('');
-  const zl=SC.tf==='15m'?['Window','1 hour']:SC.tf==='1h'?['Hour','3 hours']:['3 hours','Day'];
+ if(SC.ck!==k){SC.ck=k;$('#scTf').innerHTML=[['15m','15 min'],['1h','Hourly']].map(([t,l])=>`<button data-stf="${t}" class="${SC.tf===t?'on':''}">${l}</button>`).join('')+'<span style="flex:0 0 8px"></span>'+coins.map(a=>`<button data-sca="${a}" class="${SC.a===a?'on':''}">${a}</button>`).join('');
+  const zl=SC.tf==='15m'?['This window','Last hour']:SC.tf==='1h'?['This hour','3 hours']:['3 hours','Day'];
   lwTog();$('#scView').innerHTML=['YES','NO'].map(s=>`<button data-ssd="${s}" class="${SC.side===s?'on':''}">${SC.tf==='15m'?(s==='YES'?'UP':'DOWN'):s}</button>`).join('')+'<span style="flex:0 0 8px"></span>'+zl.map((l,i)=>`<button data-szm="${i}" class="${SC.zoom===i?'on':''}">${l}</button>`).join('')}
  const R=scFocus(now);SC.R=R;const L=scMarkets(SC.a,SC.tf,now).sort((x,y)=>(y.m.K??y.m.L??0)-(x.m.K??x.m.L??0)),ids=SC.a+SC.tf+'|'+L.map(R=>R.m.id).join('|');
  if(SC.opts!==ids){SC.opts=ids;$('#scSel').innerHTML=L.length?L.map(R=>`<option value="${esc(R.m.id)}">${esc(desc(R.m))}</option>`).join(''):`<option value="">${cfg.worker?'Loading '+SC.a+' markets…':'Needs the Kalshi proxy (Settings)'}</option>`}
  if(R&&$('#scSel').value!==R.m.id)$('#scSel').value=R.m.id;
  if(!R){$('#scHead').innerHTML=`<div class="card muted">${!cfg.worker||!cfg.showKalshi?'Kalshi markets need the free proxy. <a href="#" data-go="set">Set it up in Settings</a>.':SC.tf==='1d'&&!DLAD[SC.a]?.ev?'Loading the 5pm ladder…':'Waiting for open markets (they appear a few seconds after opening)…'}</div>`;
-  for(const s of['#scInd','#scStrat','#scPos','#scLad'])$(s).innerHTML='';$('#scTix').hidden=true;scDraw();return}
+  for(const s of['#scInd','#scPos','#scLad'])$(s).innerHTML='';$('#scTix').hidden=true;scDraw();return}
  const m=R.m,hk=m.asset+'|'+m.tf;if(!HEAT[hk]||now-HEAT[hk].t>15000){const h=heatFit(m.asset,m.tf,now);if(h)HEAT[hk]=h;else delete HEAT[hk]}
  const I=scInd(m,R,now,true);SC.I=I;const sd=SC.tix.sd,S=I[sd];
  if(S){const g=S.ask<0.15?'x2':'+5',kk=m.id+sd+g;if(!SC.mcT||SC.mcT.k!==kk||now-SC.mcT.t>10000){const tp=g==='x2'?Math.min(0.99,Math.ceil(S.ask*200-1e-9)/100):Math.min(0.99,r2(S.ask+0.05));const r=scMC(m,R,sd,S.ask,tp,null,null,500);SC.mcT=r?{k:kk,t:now,p:r.pT}:null}}
- $('#scHead').innerHTML=scHeadHTML(R,I,now);$('#scInd').innerHTML=scTiles(m,R,I,now);$('#scStrat').innerHTML=scStratHTML(m,R,now);scTix(R,now);$('#scPos').innerHTML=scPosHTML(now);$('#scLad').innerHTML=m.tf==='15m'?'':scLadHTML(R,now);scDraw()}
+ $('#scHead').innerHTML=scHeadHTML(R,I,now);$('#scInd').innerHTML=scTiles(m,R,I,now);scTix(R,now);$('#scPos').innerHTML=scPosHTML(now);$('#scLad').innerHTML=m.tf==='15m'?'':scLadHTML(R,now);scDraw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stf],[data-sca],[data-ssd],[data-szm],[data-qb],[data-tsd],[data-lad],[data-xclose],[data-go]');if(!b)return;const d=b.dataset;
  if(d.go){e.preventDefault();tab(d.go);return}
  if(d.stf){SC.tf=d.stf;store.set('fl.sctf',SC.tf);SC.id=null;SC.zoom=0}else if(d.sca){SC.a=d.sca;SC.id=null}else if(d.ssd)SC.side=d.ssd;else if(d.szm!=null)SC.zoom=+d.szm;
@@ -1295,7 +873,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chart],[da
 const LW={ok:typeof LightweightCharts!=='undefined',ch:null,s:{},mk:null,pl:[],key:'',fit:'',panes:'',leg:null,
  on:{fair:true,truth:true,band:true,cone:true,trades:true,snap:true,tape:true,...store.get('fl.lwon',{})}};
 SC.pro=LW.ok&&store.get('fl.pro',true)!==false;
-const LWT=[['fair','Fair'],['truth','Truth'],['band','Bid/ask'],['cone','Cone'],['trades','Trades'],['snap','Snap'],['tape','Tape']];
+const LWT=[['fair','Fair price'],['truth','History'],['band','Buy/sell'],['cone','Range'],['trades','My trades'],['snap','Contract vs coin'],['tape','Who\'s buying']];
 function lwBuild(){const L=LightweightCharts,el=$('#lwBox');if(LW.ch){try{LW.ch.remove()}catch(e){}}el.querySelectorAll('.lwleg').forEach(x=>x.remove());
  const ch=L.createChart(el,{autoSize:true,layout:{background:{type:'solid',color:'#0a0d12'},textColor:'#8a97ab',fontFamily:'ui-monospace,Menlo,Consolas,monospace',fontSize:10,attributionLogo:true,panes:{separatorColor:'#222b38',enableResize:true}},
   grid:{vertLines:{color:'#131925'},horzLines:{color:'#131925'}},crosshair:{mode:0},rightPriceScale:{borderColor:'#222b38'},
@@ -1348,8 +926,8 @@ function lwDraw(){const now=Date.now(),R=SC.R,m=R?R.m:null;if(!LW.ch||LW.panes!=
   const up=[],dn=[];for(const[t,o]of[...fb].sort((p,q)=>p[0]-q[0])){const u=side==='YES'?o.y:o.n,d=side==='YES'?o.n:o.y;up.push({time:sec(t),value:u});dn.push({time:sec(t),value:-d})}S.fy.setData(up);S.fn.setData(dn);
   const pm=new Map();for(const p of PRESS[m.id]||[]){if(p.t<x0-dur)continue;pm.set(bt(p.t),side==='YES'?p.pr:-p.pr)}S.pr.setData([...pm].sort((p,q)=>p[0]-q[0]).map(([time,value])=>({time,value})))}
  // trades: strategy entries (arrow + icon) and exits (circle), open target / stop lines
- const mk=[],T=trades().filter(r=>r.id===m.id);
- if(LW.on.trades)for(const r of T){const px=(r.sd===side?r.px:1-r.px)*100,ic=STR[r.strat]?.ic||(r.strat==='tix'?'✋':r.strat==='fav'?'⭐':r.strat==='favD'?'☀️':r.strat==='echo'?'📦':r.strat==='echoX'?'🔁':'📐');
+ const mk=[],T=mtr().filter(r=>r.id===m.id);
+ if(LW.on.trades)for(const r of T){const px=(r.sd===side?r.px:1-r.px)*100,ic='✋';
   mk.push({time:bt(r.t),position:'atPriceMiddle',price:px,shape:'arrowUp',color:r.sd==='YES'?'#a3e635':'#fb7185',text:ic+' '+sideName(m,r.sd)});
   if(r.xt)mk.push({time:bt(r.xt),position:'atPriceMiddle',price:(r.sd===side?r.xp:1-r.xp)*100,shape:'circle',color:r.pnl>=0?'#a3e635':'#fb7185',text:(r.pnl>=0?'+':'')+usd(r.pnl)});
   if(r.o==null){if(r.tp!=null)pl(S.ct,{price:(r.sd===side?r.tp:1-r.tp)*100,color:'#a3e635',lineStyle:2,title:ic+' target'});if(r.slx!=null)pl(S.ct,{price:(r.sd===side?r.slx:1-r.slx)*100,color:'#fb7185',lineStyle:2,title:ic+' stop'})}}
@@ -1361,50 +939,119 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lwt],[data
  if(b.dataset.lwpro){if(!LW.ok){toast('The TradingView chart library did not load; using the classic chart');return}SC.pro=!SC.pro;store.set('fl.pro',SC.pro)}
  else{const k=b.dataset.lwt;LW.on[k]=!LW.on[k];store.set('fl.lwon',LW.on)}lwTog();scDraw()});
 
-/* ---- Lab ---- */
-function labStats(f){const T=trades().filter(f),S=T.filter(r=>r.pnl!=null),pnl=S.reduce((s,r)=>s+r.pnl,0),cost=S.reduce((s,r)=>s+r.cost*r.C,0),hold=S.map(r=>(r.xt||r.cl)-r.t).filter(x=>x>0);
- return{n:S.length,w:S.filter(r=>r.pnl>0).length,pnl,roi:cost?pnl/cost:null,avg:S.length?pnl/S.length:null,open:T.filter(r=>r.o==null).length,hold:hold.length?hold.reduce((s,x)=>s+x,0)/hold.length:null,T}}
-const LABS=()=>[...STRATS.map(s=>({...s,f:r=>r.strat===s.k,tog:'st.'+s.k,reset:1})),
- {k:'fav',ic:'⭐',n:'Favorites',tfs:['1h'],ev:'ok',d:'Hourly BTC/ETH "above" markets: buys the 90–97¢ side with a 1¢ spread, 6–30 min left, coin not moving toward the strike (BTC: NO side only). Held to settlement. Backtest Aug 24–Nov 23 checked against real trade prints: about +1.2% per bet on both coins, positive in the month it never saw.',f:r=>r.strat==='fav',tog:'favOn'},
- {k:'favD',ic:'☀️',n:'Daily Fade',tfs:['1d'],ev:'ok',d:'Once a day 8am–2pm ET: buys NO on the BTC 5pm strike whose NO costs 90–97¢ with a 1¢ spread, held to 5pm. Backtest: 77 days, 1 loss, +$191 on $100 bets. Small sample, lopsided risk.',f:r=>r.strat==='favD',tog:'dfOn'},
- {k:'echo',ic:'📦',n:'ETF Echo',tfs:['1h'],ev:'data',d:'US trading days after a $200M+ net spot-ETF flow: at 3:00–3:10pm ET buys the matching side (inflow YES, outflow NO) on the BTC and ETH 4pm ladders, strike nearest 50¢, only at 55¢ or less, held to 4pm. Coin-price backtest for the in-kind ETF era (Jul 2025–Nov 2026): BTC 61%, ETH 60% of 166 days, about +9¢ per contract after fees. No edge before Jul 2025, so a daily regime guard can switch a coin off. Pass mark: 56.75%+ and a profit after 60 BTC bets; drop it if under 50% after 40.',f:r=>r.strat==='echo',tog:'echoOn'},
- {k:'echoX',ic:'🔁',n:'Echo extras (log)',tfs:['15m','1h'],ev:'new',d:'Logged next to ETF Echo to see where the move lives: the same side on the 3:00–3:15 and 3:15–3:30 fifteen-minute contracts (backtest 58% and 57%), and the opposite side from 4 to 5pm on the 5pm ladder, betting the push fades (58% BTC, 54% ETH, untuned). Not part of the ETF Echo score.',f:r=>r.strat==='echoX',tog:'echoXOn'},
- {k:'model',ic:'📐',n:'Fair-value edge',tfs:['15m','1h','1d'],ev:'model',d:'The original Fairline rule: buy when the blended fair value beats the price after fees by the safety margin, with every risk rule passing. Expect very few entries.',f:r=>!r.strat},
- {k:'tix',ic:'✋',n:'Your scalps',tfs:['15m','1h','1d'],ev:'you',d:'Paper scalps you placed from the ticket on the Scalp tab.',f:r=>r.strat==='tix',reset:1}];
-const labOn=k=>k.startsWith('st.')?stOn(k.slice(3)):!!cfg[k];
-function labRender(){if($('#t-lab').hidden)return;const st=LABS().map(x=>({x,s:labStats(x.f)}));let tot=0,n=0,open=0;for(const{x,s}of st){if(x.k==='model')continue;tot+=s.pnl;n+=s.n;open+=s.open}
- $('#labIntro').innerHTML=`Each strategy paper-trades about $${cfg.scStake||100} per bet (⭐, ☀️ and 📦 use their own stake) on every Kalshi BTC/ETH market the app has loaded, on screen or not, while the app is open. Only ⭐ Favorites and ☀️ Daily Fade passed a backtest on Kalshi prices; 📦 ETF Echo passed one on coin prices and a 43-day Kalshi check. Give any strategy 100+ settled bets before believing its number.`;
- $('#labK').innerHTML=`<div class="kpi"><span>Settled bets</span><b>${n}</b></div><div class="kpi"><span>Paper P&amp;L</span><b class="${tot>=0?'ok':'bad'}">${(tot>=0?'+':'')+usd(tot)}</b></div><div class="kpi"><span>Open now</span><b>${open}</b></div>`;
- $('#labList').innerHTML=st.map(({x,s})=>{const byTf=['15m','1h','1d'].map(tf=>{const T=s.T.filter(r=>r.tf===tf&&r.pnl!=null);if(!T.length)return'';const p=T.reduce((a,r)=>a+r.pnl,0),c=T.reduce((a,r)=>a+r.cost*r.C,0);
-   return`<tr><td>${tf==='1d'?'daily':tf}</td><td>${T.length}</td><td>${Math.round(T.filter(r=>r.pnl>0).length/T.length*100)}%</td><td class="${p>=0?'ok':'bad'}">${usd(p)}</td><td>${c?(p/c*100).toFixed(1)+'%':'–'}</td></tr>`}).join('');
-  const rec=s.T.slice(-6).reverse().map(r=>`<div class="frow"><span class="fbad ${r.pnl==null?'in':r.pnl>=0?'go':'wt'}">${r.pnl==null?'OPEN':r.pnl>=0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>${r.sd} · ${esc(r.ds)}</b><div class="muted">${new Date(r.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${r.C}× @ ${c1(r.px)}${r.xp!=null?` → ${c1(r.xp)} (${r.xr})`:r.pnl!=null?' → settled':''}</div></div><div class="tl ${r.pnl==null?'':r.pnl>=0?'ok':'bad'}">${r.pnl==null?'':(r.pnl>=0?'+':'')+usd(r.pnl)}</div></div>`).join('');
-  return `<div class="card"><div class="top"><div><h2 style="margin:0">${x.ic} ${esc(x.n)}<span class="ev ${x.ev}">${EVL[x.ev]}</span></h2><div class="muted">${x.tfs.map(t=>t==='1d'?'daily':t).join(' · ')}</div></div>${x.tog?`<label class="chk" style="min-height:30px"><input type="checkbox" data-labtog="${x.tog}" ${labOn(x.tog)?'checked':''}> on</label>`:''}</div>
-  <div class="muted" style="margin-top:4px">${esc(x.d)}</div>
-  <div class="kpis" style="margin-top:8px"><div class="kpi"><span>Settled</span><b>${s.n}</b></div><div class="kpi"><span>Won</span><b>${s.n?Math.round(s.w/s.n*100)+'%':'–'}</b></div><div class="kpi"><span>P&amp;L · ROI</span><b class="${s.pnl>=0?'ok':'bad'}" style="font-size:14px">${s.n?(s.pnl>=0?'+':'')+usd(s.pnl)+(s.roi!=null?' · '+(s.roi*100).toFixed(1)+'%':''):'–'}</b></div></div>
-  ${s.n||s.open?`<div class="muted" style="margin-top:6px">${s.n?`avg ${(s.avg>=0?'+':'')+usd(s.avg)} per bet · avg hold ${s.hold?left(s.hold/1000):'–'}`:''}${s.open?`${s.n?' · ':''}${s.open} open`:''}</div>`:''}
-  ${MISS[x.k]?.n?`<div class="muted" style="margin-top:4px">🔎 ${MISS[x.k].n} signal${MISS[x.k].n>1?'s':''} skipped at the live-price check · last: ${esc(MISS[x.k].why||'')}</div>`:''}
-  ${byTf?`<table style="margin-top:6px"><tr><th></th><th>n</th><th>won</th><th>P&amp;L</th><th>ROI</th></tr>${byTf}</table>`:''}${rec}
-  ${x.reset&&s.T.length?`<div class="row"><button class="btn sm alt" data-labreset="${x.k}">Reset ${esc(x.n)}</button></div>`:''}</div>`}).join('')}
-document.addEventListener('change',e=>{const el=e.target.closest('[data-labtog]');if(!el)return;const k=el.dataset.labtog;if(k.startsWith('st.')){cfg.st={...(cfg.st||{}),[k.slice(3)]:el.checked}}else cfg[k]=el.checked;saveCfg();labRender()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-labreset]');if(!b)return;const k=b.dataset.labreset;if(!confirm('Delete every paper trade for this strategy?'))return;LED=LED.filter(r=>!(r.k==='t'&&r.strat===k));store.set('fl.led',LED);delete MISS[k];store.set('fl.miss',MISS);labRender()});
+/* ================= VOLATILITY ================= */
+// Gauges: how much the coin has been moving vs a calm-market baseline, and how big a move Kalshi's hourly ladder is pricing.
+// Scoreboard: on every hourly close and 15-minute window the app sees, it writes down what each idea would have bought
+// at that moment's real prices and scores it when the market settles. Nothing is bought.
+const CALM={BTC:0.0027,ETH:0.0037};   // typical 1-hour move (RMS), Kalshi-era data Sep 25 - Nov 24 2026
+const VT={rows:store.get('fl.vt',[]),last:0};
+const vtSave=()=>{if(VT.rows.length>3000)VT.rows=VT.rows.slice(-2500);store.set('fl.vt',VT.rows)};
+const vtHas=k=>VT.rows.some(r=>r.k===k);
+const isBell=t=>{const d=new Date(t+etOff(t)),w=d.getUTCDay();return d.getUTCHours()===10&&d.getUTCMinutes()===0&&w>=1&&w<=5};
+function rv1h(a){const c=VOL[a]?.c;if(!c||c.length<45)return null;const r=[],n=Math.min(60,c.length-1);
+ for(let i=c.length-n;i<c.length;i++){if(c[i][0]-c[i-1][0]!==60000)continue;const x=Math.log(c[i][4]/c[i-1][4]);if(isFinite(x))r.push(x)}
+ if(r.length<30)return null;return Math.sqrt(r.reduce((s,x)=>s+x*x,0)/r.length*60)}
+const ncdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+// The move Kalshi's hourly ladder is pricing: fit one bell curve across the strikes (spread around the coin's price) and read its width
+function pricedMove(a,now){const L=HL[a+'|above'],S=comp(a);if(!L||!L.ms||!S||now-L.t>30000)return null;const tau=(L.close-now)/1000;if(tau<300)return null;
+ const q=L.ms.map(m=>({K:+m.floor_strike,mid:(+m.yes_bid_dollars+ +m.yes_ask_dollars)/2,sp:+m.yes_ask_dollars-(+m.yes_bid_dollars)})).filter(x=>x.K&&x.mid>=0.05&&x.mid<=0.95&&x.sp>0&&x.sp<=0.05);if(q.length<3)return null;
+ let best=null;for(let i=0;i<70;i++){const sd=0.0003*Math.pow(1.08,i);for(let j=-6;j<=6;j++){const sh=j*sd/4;let e=0;for(const x of q){const d=ncdf((Math.log(S/x.K)+sh)/sd)-x.mid;e+=d*d}if(!best||e<best.e)best={e,sd}}}
+ return best?{perHour:best.sd/Math.sqrt(tau/3600),n:q.length}:null}
+function vtLadder(a,now){const L=HL[a+'|above'];if(!L||!L.ms||!L.ev||now-L.t>20000)return null;const tau=(L.close-now)/1000;if(tau<1770||tau>1830)return null;const S=comp(a);if(!S)return null;
+ const q=L.ms.map(m=>({tk:m.ticker,K:+m.floor_strike,b:+m.yes_bid_dollars,y:+m.yes_ask_dollars})).filter(x=>x.K&&x.b>0&&x.y<1&&x.y-x.b<=0.05);let up=null,dn=null;
+ for(const x of q){if(x.K>S){const p=x.y;if(p>=0.10&&p<=0.35&&(!up||Math.abs(p-0.2)<Math.abs(up.p-0.2)))up={...x,p}}
+  else{const p=r2(1-x.b);if(p>=0.10&&p<=0.35&&(!dn||Math.abs(p-0.2)<Math.abs(dn.p-0.2)))dn={...x,p}}}
+ return up&&dn?{L,up,dn}:null}
+function vtTick(now){if(!cfg.worker||!cfg.showKalshi)return;const fk=p=>feeFor({v:'K'},p,100);let dirty=false;
+ for(const a of act()){if(a!=='BTC'&&a!=='ETH')continue;
+  const g=vtLadder(a,now);if(g){const k='1h|'+a+'|'+g.L.ev;if(!vtHas(k)){
+   const tails=[{tk:g.up.tk,sd:'YES',px:g.up.p},{tk:g.dn.tk,sd:'NO',px:g.dn.p}].map(l=>({...l,fee:fk(l.px)}));
+   const favs=[{tk:g.up.tk,sd:'NO',px:r2(1-g.up.b)},{tk:g.dn.tk,sd:'YES',px:g.dn.y}].map(l=>({...l,fee:fk(l.px)}));
+   VT.rows.push({k,a,tf:'1h',cl:g.L.close,t:now,tails,favs,res:null});dirty=true}}
+  const m=[...MK.values()].find(m=>m.v==='K'&&!m.man&&m.asset===a&&m.tf==='15m'&&m.close>now);
+  if(m){const tau=(m.close-now)/1000,k='15m|'+a+'|'+m.ticker;
+   if(tau>=585&&tau<=615&&now-(m.bt||0)<10000&&m.yesBid>0&&m.yesAsk<1&&m.yesAsk-m.yesBid<=0.05&&!vtHas(k)){
+    const up=(m.yesBid+m.yesAsk)/2>=0.5,dog=up?{sd:'NO',px:m.noAsk}:{sd:'YES',px:m.yesAsk},fav=up?{sd:'YES',px:m.yesAsk}:{sd:'NO',px:m.noAsk};
+    const mk=x=>({tk:m.ticker,sd:x.sd,px:x.px,fee:feeFor(m,x.px,100),tgt:Math.min(0.99,Math.ceil(x.px*120-1e-9)/100),hit:false});
+    const rd=dog.px>=0.10&&dog.px<=0.45?mk(dog):null,rf=fav.px>=0.55&&fav.px<=0.90?mk(fav):null;if(rd||rf){VT.rows.push({k,a,tf:'15m',id:m.id,cl:m.close,t:now,dog:rd,fav:rf,res:null});dirty=true}}}}
+ // the +20% versions: a resting sell that fills once the sell price (bid) reaches the target
+ for(const r of VT.rows){if(r.tf!=='15m'||r.res!=null||now>=r.cl)continue;const m=MK.get(r.id);if(!m||now-(m.bt||0)>10000)continue;
+  for(const l of[r.dog,r.fav])if(l&&!l.hit&&bidOf(m,l.sd)>=l.tgt-1e-9){l.hit=true;l.ht=now;dirty=true}}
+ if(dirty)vtSave()}
+const vtLegs=r=>[...(r.tails||[]),...(r.favs||[]),r.dog,r.fav].filter(Boolean);
+async function vtResolve(){if(!cfg.worker||!cfg.showKalshi)return;const now=Date.now();const pend=VT.rows.filter(r=>r.res==null&&r.cl<now-30000&&now-r.cl<3*86400000);if(!pend.length)return;
+ const tks=[...new Set(pend.flatMap(r=>vtLegs(r).map(l=>l.tk)))],out={};
+ for(let i=0;i<tks.length;i+=20){try{const d=await kget('/markets?tickers='+tks.slice(i,i+20).join(','));for(const m of d.markets||[])if(m.result==='yes'||m.result==='no')out[m.ticker]=m.result==='yes'?1:0}catch(e){}}
+ const pay=l=>out[l.tk]==null?null:(l.sd==='YES'?out[l.tk]:1-out[l.tk]);let n=0;
+ for(const r of pend){if(vtLegs(r).some(l=>pay(l)==null))continue;r.res={};n++;
+  if(r.tf==='1h'){r.res.tails=r.tails.reduce((s,l)=>s+pay(l)-l.px-l.fee,0);r.res.favs=r.favs.reduce((s,l)=>s+pay(l)-l.px-l.fee,0)}
+  else for(const nm of['dog','fav']){const l=r[nm];if(!l)continue;const hold=pay(l)-l.px-l.fee;r.res[nm]=hold;r.res[nm+'20']=l.hit?l.tgt-makerFee({v:'K'},l.tgt,100)-l.px-l.fee:hold}}
+ if(n)vtSave()}
+const legCost=ls=>ls.reduce((s,l)=>s+l.px+l.fee,0);
+const VIDEAS=[
+ {k:'tails',ic:'🦋',n:'Both cheap tails · hourly',ev:'neg',unit:'hour',
+  f:r=>r.tf==='1h',v:r=>r.res.tails,c:r=>legCost(r.tails),legs:r=>r.tails,
+  d:'30 minutes before each hourly close, buy the YES about 20¢ above the coin\'s price and the NO about 20¢ below it. You win big if the coin makes a big move either way, and lose both if it stays put. This is the classic "bet on volatility" trade.',
+  bt:'Backtest (bought 30 minutes before the close): lost 7.7¢ per hour on BTC and 9.3¢ on ETH, on about 42¢ paid (−18% to −22%), Sep 25–Nov 24. In the wild Nov 25–Dec 4 stretch: BTC −6.2¢ ±3.8, ETH −6.7¢ ±3.8. Even in this crash, the prices already allowed for bigger swings.'},
+ {k:'bell',ic:'🔔',n:'Opening-bell tails · 10am',ev:'data',unit:'weekday',
+  f:r=>r.tf==='1h'&&isBell(r.cl),v:r=>r.res.tails,c:r=>legCost(r.tails),legs:r=>r.tails,
+  d:'The same two tails, but only on weekdays at about 9:30am ET for the 10am close. That\'s when the US stock market opens, and BTC usually moves about twice as fast as in the hour before.',
+  bt:'Backtest: +15¢ per hour on about 40¢ paid over 206 weekdays (Dec 2025–Sep 2026), then about −3¢ per hour from Sep 25 to Nov 24. It worked for ten months and then stopped, so it\'s worth watching here.'},
+ {k:'favs',ic:'🛡️',n:'Both favorites · hourly',ev:'data',unit:'hour',
+  f:r=>r.tf==='1h',v:r=>r.res.favs,c:r=>legCost(r.favs),legs:r=>r.favs,
+  d:'The opposite bet on the same two strikes: NO on the strike above (about 80¢) and YES on the strike below (about 80¢). You win both if the coin stays between them, which is a bet that the market is over-pricing the swings.',
+  bt:'Backtest (bought 30 minutes before the close): +1.4¢ on BTC and +1.8¢ on ETH per hour on about $1.65 paid (about +1%), Sep 25–Nov 24, too small to rule out luck. In the wild 10 days, about break-even (BTC −0.1¢, ETH −0.3¢). A ten-month check (Dec 2025–Sep 2026) found favorites losing 1–2¢ a bet.'},
+ {k:'dog15',ic:'🐕',n:'15-min underdog',ev:'neg',unit:'window',
+  f:r=>r.tf==='15m'&&r.dog,v:r=>r.res.dog,v20:r=>r.res.dog20,c:r=>legCost([r.dog]),legs:r=>[r.dog],
+  d:'With 10 minutes left in each 15-minute window, buy the cheaper side if it costs 10–45¢. Scored two ways: held to the end, and sold at +20% if the sell price gets there first.',
+  bt:'Backtest (Sep 25–Nov 24): held, −1.9¢ BTC and −1.2¢ ETH per bet (−4% to −7%). Sold at +20%, the target filled 74–77% of the time but trades lost 12–15% on average. Wild 10 days, held: BTC +2.3¢ ±2.4, ETH −2.2¢.'},
+ {k:'fav15',ic:'🐎',n:'15-min favorite',ev:'neg',unit:'window',
+  f:r=>r.tf==='15m'&&r.fav,v:r=>r.res.fav,v20:r=>r.res.fav20,c:r=>legCost([r.fav]),legs:r=>[r.fav],
+  d:'Same moment, the more expensive side if it costs 55–90¢.',
+  bt:'Backtest (Sep 25–Nov 24): held, −1.7¢ BTC and −2.6¢ ETH per bet (−2% to −4%). Sold at +20%, filled about 65% of the time and lost 4–5%. Wild 10 days, held: BTC −5.2¢, ETH −2.0¢.'}];
+const EVW={neg:'TESTED: LOST',data:'MIXED RESULTS'};
+const sgc=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'¢';
+function volRender(now,force){if($('#t-vol').hidden)return;if(!force&&now-VT.last<4000)return;VT.last=now;
+ const coins=act().filter(a=>a==='BTC'||a==='ETH');
+ $('#vNow').innerHTML=coins.length?coins.map(a=>{const rv=rv1h(a),pm=pricedMove(a,now),calm=CALM[a],w=rv!=null?rv/calm:null,ph=pm?pm.perHour:null,ratio=rv&&ph?ph/rv:null;
+   const word=w==null?'Loading':w>=2?'Very wild':w>=1.4?'Wild':w>=0.75?'Normal':'Calm';
+   const verdict=!cfg.worker?'Set up the Kalshi connection in Settings to see what the market is pricing.':ratio==null?'Waiting for coin prices and the hourly strikes to load.':
+    ratio<0.8?'Kalshi is pricing <b>smaller</b> swings than the coin has been making. On paper that makes cheap tails look underpriced, but in our tests hours like this still moved only about 1.1× what was priced, and the tails still lost.':
+    ratio>1.25?'Kalshi is pricing <b>bigger</b> swings than the coin has been making. In our tests this was rare and showed no reliable edge either way.':
+    'Kalshi is pricing about the same swings the coin has been making, so there\'s no volatility mismatch to bet on right now.';
+   return `<div class="pos"><div class="top"><b>${a}</b><span class="pill ${w!=null&&w>=1.4?'off':'live'}">${word}${w!=null?' · '+w.toFixed(1)+'× normal':''}</span></div>
+   <div class="tiles"><div class="tile ${w!=null&&w>=1.4?'a':''}"><span>Last hour</span><b>${rv!=null?'±'+(rv*100).toFixed(2)+'%':'…'}</b><i>how much ${a} has actually been moving per hour</i></div>
+   <div class="tile"><span>Calm normal</span><b>±${(calm*100).toFixed(2)}%</b><i>a typical hour, Sep 25–Nov 24</i></div>
+   <div class="tile c"><span>Kalshi prices</span><b>${ph!=null?'±'+(ph*100).toFixed(2)+'%':'–'}</b><i>${ph!=null?'per hour, read from the hourly strikes':'needs 3+ hourly strikes between 5¢ and 95¢'}</i></div></div>
+   <div class="muted" style="margin-top:6px">${verdict}</div></div>`}).join(''):'<div class="muted">Turn on BTC or ETH in Settings.</div>';
+ const done=VT.rows.filter(r=>r.res),pend=VT.rows.filter(r=>!r.res&&r.cl>now-3*86400000).length;
+ $('#vK').innerHTML=`<div class="kpi"><span>Scored</span><b>${done.length}</b></div><div class="kpi"><span>Waiting</span><b>${pend}</b></div><div class="kpi"><span>Since</span><b style="font-size:13px">${VT.rows.length?new Date(VT.rows[0].t).toLocaleDateString([],{month:'short',day:'numeric'}):'–'}</b></div>`;
+ $('#vIdeas').innerHTML=VIDEAS.map(x=>{const R=done.filter(r=>x.f(r)&&x.v(r)!=null),n=R.length,tot=R.reduce((s,r)=>s+x.v(r),0),paid=R.reduce((s,r)=>s+x.c(r),0),won=R.filter(r=>x.v(r)>0).length;
+   const t20=x.v20?R.reduce((s,r)=>s+x.v20(r),0):null,hit=x.v20?R.filter(r=>(x.k==='dog15'?r.dog:r.fav).hit).length:null;
+   const by=['BTC','ETH'].map(a=>{const Q=R.filter(r=>r.a===a);return Q.length?`${a} ${Q.length} · ${sgc(Q.reduce((s,r)=>s+x.v(r),0)/Q.length)}`:''}).filter(Boolean).join(' · ');
+   const live=n?`<b>Live so far:</b> ${n} ${x.unit}${n>1?'s':''} scored · won ${Math.round(won/n*100)}% · average <b class="${tot>=0?'ok':'bad'}">${sgc(tot/n)}</b> per ${x.unit} (${(tot/paid*100>=0?'+':'')+(tot/paid*100).toFixed(1)}% of what was paid)${t20!=null?` · sold at +20%: <b class="${t20>=0?'ok':'bad'}">${sgc(t20/n)}</b>, target filled ${Math.round(hit/n*100)}%`:''}${by?`<br><span class="muted">${by}</span>`:''}${n<100?`<br><span class="am">${n} is too few to tell skill from luck; 100+ starts to mean something.</span>`:''}`
+    :`<b>Live so far:</b> nothing scored yet. The first result shows a few minutes after the next ${x.k==='bell'?'weekday 10am close':x.unit==='hour'?'hourly close':'15-minute window'}, as long as the app is open.`;
+   const rec=VT.rows.filter(r=>x.f(r)).slice(-4).reverse().map(r=>{const ls=x.legs(r),v=r.res?x.v(r):null;return `<div class="frow"><span class="fbad ${v==null?'in':v>0?'go':'wt'}">${v==null?'WAIT':v>0?'WON':'LOST'}</span><div style="flex:1;min-width:0"><b>${r.a} · ${r.tf==='1h'?etT(r.cl)+' close':'window to '+etT(r.cl)}</b><div class="muted">${ls.map(l=>`${l.sd} ${c1(l.px)}`).join(' + ')}${r.tf==='15m'&&ls[0]?.hit?' · +20% target filled':''}</div></div><div class="tl ${v==null?'':v>=0?'ok':'bad'}">${v==null?'':sgc(v)}</div></div>`}).join('');
+   return `<div class="card"><h2 style="margin:0">${x.ic} ${esc(x.n)}<span class="ev ${x.ev}">${EVW[x.ev]}</span></h2>
+   <div class="muted" style="margin-top:4px">${esc(x.d)}</div><div class="warn" style="margin:8px 0">${esc(x.bt)}</div><div class="lg">${live}</div>${rec}</div>`}).join('')}
+document.addEventListener('click',e=>{if(!e.target.closest('#vReset'))return;if(!confirm('Clear the live volatility scoreboard?'))return;VT.rows=[];vtSave();volRender(Date.now(),1)});
 
 
 /* ================= tabs, loops, boot ================= */
-function tab(t){if(t==='ch')t='sc';$$('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- if(t==='led'){computeGate();renderLed()}if(t==='man')renderMan();if(t==='set')loadSettings();if(t==='sc'){SC.ck='';SC.opts='';SC.tixK='';drawChart()}if(t==='lab')labRender();try{history.replaceState(null,'','#'+t)}catch(e){}window.scrollTo(0,0)}
+function tab(t){if(!['sc','vol','led','set','guide'].includes(t))t='sc';$$('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(t==='led')renderLed();if(t==='set')loadSettings();if(t==='sc'){SC.ck='';SC.opts='';SC.tixK='';drawChart()}if(t==='vol')volRender(Date.now(),1);try{history.replaceState(null,'','#'+t)}catch(e){}window.scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 let running=true;
 async function loop(fn,ms){for(;;){if(running&&!document.hidden){try{await fn()}catch(e){}}await sleep(ms)}}
 document.addEventListener('visibilitychange',()=>{$('#live').className='pill '+(document.hidden?'off':'live');$('#live').textContent=document.hidden?'○ PAUSED':'● LIVE'});
 async function boot(re){for(const a of act()){await loadSeason(a).catch(()=>{});await sleep(250)}for(const a of act()){for(let k=0;k<3&&!VOL[a];k++){await loadVol(a).catch(()=>{});if(!VOL[a])await sleep(1500)}await sleep(200)}loadIV();
- if(re){for(const[id,x]of MK)if(!x.man&&!cfg.assets[x.asset])MK.delete(id);pmDisc=0}renderFilters()}
-loadMan();renderFilters();
+ if(re){for(const[id,x]of MK)if(!x.man&&!cfg.assets[x.asset])MK.delete(id);pmDisc=0}}
 (async()=>{await boot(false);
- loop(pollSpot,2000);loop(booksPoly,4000);loop(loadK15,8000);loop(loadKH,8000);loop(loadKD,60000);loop(loadEcho,15000);loop(loadKDay,20000);loop(scPoll,3000);
+ loop(pollSpot,2000);loop(loadK15,8000);loop(loadKH,8000);loop(scPoll,3000);
  loop(async()=>{for(const a of act()){await loadVol(a).catch(()=>{});await sleep(300)}},60000);
  loop(async()=>{for(const a of act())if(!VOL[a]){await loadVol(a).catch(()=>{});await sleep(800)}},5000);loop(loadIV,300000);
- loop(async()=>{await resolveAll();computeGate()},60000);loop(async()=>render(),2000)})();
-try{const h=location.hash.slice(1);if(['sc','sig','ch','lab','man','led','bt','set','guide'].includes(h))tab(h)}catch(e){}
+ loop(async()=>{await resolveAll();await vtResolve()},60000);loop(async()=>render(),2000)})();
+try{const h=location.hash.slice(1);if(h)tab(h)}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body></html>
