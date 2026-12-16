@@ -1,0 +1,48 @@
+name: Hunter scan
+# Runs the strategy hunter every 20 minutes (free on public repos). Results go to the hunter-data branch.
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [hunter-dev]
+permissions:
+  contents: write
+concurrency:
+  group: hunter
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - name: Get saved data
+        run: |
+          if git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hunter-data >/dev/null; then
+            git clone --depth 1 --branch hunter-data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hd
+          else
+            mkdir hd && cd hd && git init -q -b hunter-data && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scan, backtest, research
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          AI_DAILY_CAP_USD: ${{ vars.AI_DAILY_CAP_USD }}
+          AI_MONTHLY_CAP_USD: ${{ vars.AI_MONTHLY_CAP_USD }}
+        run: node code/hunter/hunt.mjs hd
+      - name: Save results
+        working-directory: hd
+        run: |
+          git config user.name "fairline-hunter"
+          git config user.email "hunter@users.noreply.github.com"
+          git add -A
+          # one commit only (no history), so the data branch never grows
+          git checkout -q --orphan fresh
+          git commit -qm "scan $(date -u +%FT%TZ)"
+          for i in 1 2 3; do git push -f origin fresh:hunter-data && break; sleep 5; done
