@@ -52,7 +52,7 @@ h2 small{font:600 11px var(--mono);letter-spacing:.04em;text-transform:none;colo
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .cell{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:7px 9px}
 .cell span{display:block;font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-.cell b{font:700 14px var(--mono);font-variant-numeric:tabular-nums}.cell i{font:11px var(--mono);font-style:normal;color:var(--ink3);margin-left:4px}
+.cell b{font:700 14px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}.cell i{font:11px var(--mono);font-style:normal;color:var(--ink3);margin-left:4px}
 .pos{color:var(--lime)}.neg{color:var(--cor)}.mut{color:var(--ink3)}
 .spark{display:block;width:100%;height:34px;margin-top:10px}
 .empty{color:var(--ink3);font-size:13.5px;padding:14px;border:1px dashed var(--line2);border-radius:14px;text-align:center}
@@ -151,12 +151,12 @@ function home(){const c=counts(),d=S.data||{},v=S.verdict||{level:'collecting',t
   h+=live.length?live.map(x=>`<div class="call"><div class="px">${x.px}¢</div><div class="w"><b>${esc(x.side)} · ${esc(x.a)} above $${nf(Math.round(x.strike))}</b><br>${esc(x.name)} · ${x.mtc} min to close · paper only</div></div>`).join(''):`<div class="empty">No rule under test wants a trade on the hour that's open now.</div>`;
   const fw=S.forward||[];
   h+=`<h2>Being paper-traded <small>${fw.length}</small></h2>`+(fw.length?fw.map(card).join(''):`<div class="empty">Nothing has passed the unseen-data test yet. That's normal — most ideas fail it.</div>`);
-  h+=`<h2>Your ideas, tested <small>all data</small></h2>`+(S.baselines||[]).map(b=>card({...b,stage:'base',train:b.all,curve:b.curve,_p:b.p})).join('');
+  h+=`<h2>Your old ideas, tested <small>all data, after fees</small></h2>`+(S.baselines||[]).map(b=>card({...b,stage:'base',train:b.all,curve:b.curve,_p:b.p})).join('');
   return h}
-function card(s){const st=s.stage||'train';const lab={holding:'Holding up',forward:'Forward test',train:'Training only',dead:'Retired',base:'Your idea',failed:'Retired'}[st];
+function card(s){const st=s.stage||'train';const lab=st==='base'&&!s.mine?'Benchmark':{holding:'Holding up',forward:'Forward test',train:'Training only',dead:'Retired',base:'Your idea',failed:'Retired'}[st];
   const cur=s.fwdCurve&&s.fwdCurve.length>1?s.fwdCurve:s.curve||[];
   const cellS=(t,x,lbl)=>`<div class="cell"><span>${lbl}</span>${x&&x.n?`<b class="${cls(x.roi)}">${pct(x.roi)}</b><i>${x.n}</i>`:'<b class="mut">—</b>'}</div>`;
-  const trio=st==='base'?`${cellS(0,s.train,'All data')}<div class="cell"><span>Win rate</span><b>${s.train?.n?(s.train.win*100).toFixed(0)+'%':'—'}</b></div><div class="cell"><span>Luck?</span><b class="${s._p<0.05?'pos':'mut'}">${s._p<0.05?'Unlikely':'Can\'t rule out'}</b></div>`:`${cellS(0,s.train,'Training')}${cellS(0,s.hold,'Unseen')}${cellS(0,s.fwd,'Forward')}`;
+  const trio=st==='base'?`${cellS(0,s.train,'All data')}<div class="cell"><span>Win rate</span><b>${s.train?.n?(s.train.win*100).toFixed(0)+'%':'—'}</b></div><div class="cell"><span>Verdict</span><b class="${s.train?.roi<0?'neg':s._p<0.05?'pos':'mut'}">${s.train?.roi<0?'Loses':s._p<0.05?'Beats luck':'Could be luck'}</b></div>`:`${cellS(0,s.train,'Training')}${cellS(0,s.hold,'Unseen')}${cellS(0,s.fwd,'Forward')}`;
   return`<button class="strat ${st}" data-open="${esc(s.id)}"><div class="stop"><div class="sname">${esc(s.name)}</div><span class="badge ${st==='failed'?'dead':st}">${lab}</span></div><div class="sdesc">${esc(s.desc)}</div>${s.trend?`<div class="trend">⚠ Trend-rider: may only work while prices keep ${/fell/.test(s.trend)?'falling':'rising'}</div>`:''}<div class="trio">${trio}</div>${cur.length>1?`<canvas class="spark" data-c='${esc(JSON.stringify(cur.map(p=>p[1])))}'></canvas>`:''}</button>`}
 function strats(){const c=S.candidates||[],g=S.graveyard||[];
   let h=`<h2>Being paper-traded <small>${(S.forward||[]).length}</small></h2>`+((S.forward||[]).map(card).join('')||`<div class="empty">None yet.</div>`);
@@ -185,9 +185,9 @@ function about(){const c=S.cfg||{};const sp=S.split;return`<h2>How it works</h2>
 
 function find(id){return[...(S.forward||[]),...(S.candidates||[]).map(x=>({...x,stage:'train'})),...(S.graveyard||[]).map(x=>({...x,stage:'dead'})),...(S.baselines||[]).map(b=>({...b,stage:'base',train:b.all,_p:b.p}))].find(x=>x.id===id)}
 function openStrat(id){const s=find(id);if(!s)return;const row=(l,x,p)=>x&&x.n?`<tr><td>${l}</td><td>${x.n}</td><td>${(x.win*100).toFixed(0)}%</td><td class="${cls(x.roi)}">${pct(x.roi)}</td><td class="${cls(x.cents)}">${x.cents>=0?'+':''}${x.cents.toFixed(1)}¢</td><td>${p!=null?p.toFixed(3):'—'}</td></tr>`:`<tr><td>${l}</td><td colspan="5" class="mut">${l==='Forward'&&s.stage==='forward'?'waiting for new hours':'—'}</td></tr>`;
-  const o=s.origin||{};const orig=o.type==='research'?`Inspired by research: <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a> (${esc(FAM[o.fam]||o.fam)})`:o.type==='ai'?`AI idea (${esc(o.model)}): ${esc(o.why)}`:o.type==='evolved'?'Evolved from earlier good rules':o.type==='random'?'Random exploration':s.stage==='base'?'An idea you traded before, tested on all the data':'';
+  const o=s.origin||{};const orig=o.type==='research'?`Inspired by research: <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a> (${esc(FAM[o.fam]||o.fam)})`:o.type==='ai'?`AI idea (${esc(o.model)}): ${esc(o.why)}`:o.type==='evolved'?'Evolved from earlier good rules':o.type==='random'?'Random exploration':s.stage==='base'?(s.mine?'An idea you traded before, tested on all the data after fees':'A simple benchmark, tested on all the data after fees'):'';
   const tr=(s.fwdTrades&&s.fwdTrades.length?s.fwdTrades:s.sample)||[];const cur=(s.fwdCurve&&s.fwdCurve.length>1)?s.fwdCurve:s.curve;
-  $('#panel').innerHTML=`<div class="grab"></div><div class="stop"><h3>${esc(s.name)}</h3><span class="badge ${s.stage==='failed'?'dead':esc(s.stage)}">${esc({holding:'Holding up',forward:'Forward test',train:'Training only',dead:'Retired',base:'Your idea',failed:'Retired'}[s.stage]||'')}</span></div>
+  $('#panel').innerHTML=`<div class="grab"></div><div class="stop"><h3>${esc(s.name)}</h3><span class="badge ${s.stage==='failed'?'dead':esc(s.stage)}">${esc(s.stage==='base'&&!s.mine?'Benchmark':{holding:'Holding up',forward:'Forward test',train:'Training only',dead:'Retired',base:'Your idea',failed:'Retired'}[s.stage]||'')}</span></div>
   <div class="full">${esc(s.desc)}</div>${s.trend?`<div class="verdict none"><b>Trend warning</b>${esc(s.trend)}</div>`:''}${s.why?`<div class="verdict none"><b>Why retired</b>${esc(s.why)}</div>`:''}
   <table><tr><th>Window</th><th>Trades</th><th>Win</th><th>Per trade</th><th>¢/contract</th><th>Luck p</th></tr>${s.stage==='base'?row('All data',s.train,s._p):row('Training',s.train)+row('Unseen',s.hold,s.holdP)+row('Forward',s.fwd,s.fwd?.p)}</table>
   ${s.stab!=null?`<p class="note">Fragility check: ${Math.round(s.stab*100)}% of small tweaks still made money in training.${s.frozen?` Frozen ${tfmt(s.frozen)}.`:''}</p>`:''}

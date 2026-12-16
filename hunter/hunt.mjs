@@ -485,13 +485,13 @@ async function main() {
 
   // 3. baselines — the ideas Ken already tried, tested honestly on everything
   const BASE = [
-    { id: 'base-fav80', name: 'Favorites 80–95¢, 5–15 min left', g: norm({ asset: 'ALL', side: 'ANY', plo: 80, phi: 95, mlo: 5, mhi: 15, pick: 'hi' }) },
-    { id: 'base-fav90', name: 'Heavy favorites 90–98¢, last 5 min', g: norm({ asset: 'ALL', side: 'ANY', plo: 90, phi: 98, mlo: 1, mhi: 5, pick: 'hi' }) },
-    { id: 'base-cheap', name: 'Cheap longshots 3–10¢', g: norm({ asset: 'ALL', side: 'ANY', plo: 3, phi: 10, mlo: 5, mhi: 40, pick: 'lo' }) },
+    { id: 'base-fav80', mine: true, name: 'Favorites 80–95¢, 5–15 min left', g: norm({ asset: 'ALL', side: 'ANY', plo: 80, phi: 95, mlo: 5, mhi: 15, pick: 'hi' }) },
+    { id: 'base-fav90', mine: true, name: 'Heavy favorites 90–98¢, last 5 min', g: norm({ asset: 'ALL', side: 'ANY', plo: 90, phi: 98, mlo: 1, mhi: 5, pick: 'hi' }) },
+    { id: 'base-cheap', mine: true, name: 'Cheap longshots 3–10¢', g: norm({ asset: 'ALL', side: 'ANY', plo: 3, phi: 10, mlo: 5, mhi: 40, pick: 'lo' }) },
     { id: 'base-coin', name: 'Coin flips 45–55¢, 30 min out', g: norm({ asset: 'ALL', side: 'ANY', plo: 45, phi: 55, mlo: 25, mhi: 35, pick: 'edge' }) },
     { id: 'base-model', name: 'Model says 5¢+ cheap', g: norm({ asset: 'ALL', side: 'ANY', plo: 5, phi: 95, mlo: 5, mhi: 50, emin: 5, pick: 'edge' }) },
   ];
-  st.baselines = BASE.map(b => { const tr = backtest(b.g, evs, volMed); const s = stats(tr); return { ...b, desc: describe(b.g), all: s, p: luckP(tr), curve: curve(tr) }; });
+  st.baselines = BASE.map(b => { const tr = backtest(b.g, evs, volMed); const s = stats(tr); return { ...b, desc: describe(b.g), all: s, p: luckP(tr), curve: curve(tr), sample: tr.slice(-12) }; });
 
   // 4. search on TRAIN only
   const endSearch = Math.min(T0 + BUDGET.fetchMs + BUDGET.searchMs, Date.now() + BUDGET.searchMs);
