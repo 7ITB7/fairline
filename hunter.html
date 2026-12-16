@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06080c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hunter · Fairline</title>
+<style>
+/* HUNTER — "night observatory". Deep graphite, one phosphor-lime signal colour for things that held up,
+   cyan for things under test, coral for the graveyard. Numbers in tabular mono; prose in a quiet sans. */
+:root{--bg:#06080c;--s1:#0c1016;--s2:#11161e;--s3:#161d27;--line:#1e2632;--line2:#2a3442;--ink:#eef2f7;--ink2:#93a0b3;--ink3:#5d6878;
+--lime:#b4f05a;--lime2:#7fbf2a;--cyn:#4fd8ee;--amb:#f6c453;--cor:#ff7a8a;--vio:#b49cff;
+--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,system-ui,sans-serif;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);padding-bottom:calc(96px + env(safe-area-inset-bottom));min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(79,216,238,.07),transparent 60%),radial-gradient(700px 480px at -10% 10%,rgba(180,240,90,.06),transparent 60%);z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:linear-gradient(180deg,rgba(6,8,12,.96) 70%,rgba(6,8,12,0));backdrop-filter:blur(6px)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.mark{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,var(--lime),transparent 40%),#0f141b;border:1px solid var(--line2);position:relative}
+.mark:after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--lime)}
+.brand b{font:800 17px var(--mono);letter-spacing:.16em}.brand small{display:block;font:600 10px var(--mono);color:var(--ink3);letter-spacing:.12em;margin-top:-2px}
+.pill{display:inline-flex;align-items:center;gap:7px;font:700 11px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink2);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+.pill.on .dot{background:var(--lime);box-shadow:0 0 0 0 rgba(180,240,90,.6);animation:ping 2s infinite}.pill.on{color:var(--ink)}
+.pill.late .dot{background:var(--amb)}.pill.down .dot{background:var(--cor)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(180,240,90,.55)}80%,100%{box-shadow:0 0 0 9px rgba(180,240,90,0)}}
+h2{font:700 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:26px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font:600 11px var(--mono);letter-spacing:.04em;text-transform:none;color:var(--ink3)}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;margin-top:6px}
+@media(max-width:420px){.hero{grid-template-columns:118px 1fr;gap:12px}}
+#radar{width:100%;aspect-ratio:1;display:block}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat span{display:block;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.stat b{display:block;font:700 24px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat b.l{color:var(--lime)}.stat b.c{color:var(--cyn)}
+.verdict{margin-top:12px;padding:14px 16px;border-radius:14px;font-size:14.5px;line-height:1.5;border:1px solid var(--line2);background:var(--s1)}
+.verdict b{display:block;font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.verdict.none b{color:var(--amb)}.verdict.forward b{color:var(--cyn)}.verdict.holding b{color:var(--lime)}.verdict.collecting b{color:var(--ink2)}
+.verdict.holding{border-color:rgba(180,240,90,.4);box-shadow:inset 0 0 40px rgba(180,240,90,.05)}
+.meta{font:12px var(--mono);color:var(--ink3);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.strat{display:block;width:100%;text-align:left;color:inherit;font:inherit;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;cursor:pointer;position:relative;overflow:hidden}
+.strat:active{transform:scale(.99)}
+.strat.holding{border-color:rgba(180,240,90,.45)}.strat.forward{border-color:rgba(79,216,238,.35)}
+.stop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sname{font:700 14px var(--mono);letter-spacing:-.01em}
+.badge{font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;white-space:nowrap;border:1px solid var(--line2);color:var(--ink2)}
+.badge.holding{color:#0b1205;background:var(--lime);border-color:var(--lime)}.badge.forward{color:var(--cyn);border-color:rgba(79,216,238,.5)}
+.badge.train{color:var(--vio);border-color:rgba(180,156,255,.4)}.badge.dead{color:var(--cor);border-color:rgba(255,122,138,.4)}.badge.base{color:var(--amb);border-color:rgba(246,196,83,.45)}
+.sdesc{color:var(--ink2);font-size:13px;margin:6px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cell{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:7px 9px}
+.cell span{display:block;font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.cell b{font:700 14px var(--mono);font-variant-numeric:tabular-nums}.cell i{font:11px var(--mono);font-style:normal;color:var(--ink3);margin-left:4px}
+.pos{color:var(--lime)}.neg{color:var(--cor)}.mut{color:var(--ink3)}
+.spark{display:block;width:100%;height:34px;margin-top:10px}
+.empty{color:var(--ink3);font-size:13.5px;padding:14px;border:1px dashed var(--line2);border-radius:14px;text-align:center}
+.call{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--s1);border:1px solid rgba(246,196,83,.35);margin:8px 0}
+.call .px{font:800 20px var(--mono);color:var(--amb)}.call .w{font-size:13px;color:var(--ink2)}.call .w b{color:var(--ink)}
+.rs{padding:14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--s1)}
+.rs a{color:var(--ink);text-decoration:none;font-weight:650;font-size:14.5px;line-height:1.35}.rs a:active{color:var(--cyn)}
+.rs p{margin:6px 0 8px;font-size:12.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:5px}.tag{font:600 10.5px var(--mono);padding:3px 8px;border-radius:999px;background:var(--s3);color:var(--ink2)}.tag.src{color:var(--cyn);background:rgba(79,216,238,.08)}.tag.sp{color:var(--lime);background:rgba(180,240,90,.08)}
+.log{font:12px/1.55 var(--mono);color:var(--ink2)}
+.run{border-left:2px solid var(--line2);padding:2px 0 2px 12px;margin:0 0 16px}.run h4{margin:0 0 4px;font:700 11px var(--mono);color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+.run div{padding:2px 0}
+.prose{color:var(--ink2);font-size:14px}.prose b{color:var(--ink)}.prose h3{color:var(--ink);font-size:15px;margin:18px 0 4px}
+.prose ol,.prose ul{padding-left:20px}.prose li{margin:4px 0}
+code{font:12.5px var(--mono);background:var(--s3);padding:1px 6px;border-radius:6px;color:var(--ink)}
+details{border:1px solid var(--line);border-radius:14px;background:var(--s1);margin:10px 0}summary{cursor:pointer;padding:13px 14px;font:700 13px var(--mono);color:var(--ink2);list-style:none}summary::-webkit-details-marker{display:none}
+details .in{padding:0 14px 12px}
+.gy{padding:9px 0;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}.gy b{font:700 12.5px var(--mono);color:var(--ink)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));display:flex;background:rgba(12,16,22,.92);backdrop-filter:blur(14px);border:1px solid var(--line2);border-radius:20px;padding:5px;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+nav button{flex:1;min-height:52px;background:none;border:0;border-radius:15px;color:var(--ink3);font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--ink);background:var(--s3)}nav button.on svg{stroke:var(--lime)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet .panel{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--s1);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line2);margin:6px auto 12px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet h3{font:700 18px var(--mono);margin:4px 0 6px}
+.sheet .full{color:var(--ink);font-size:15px;line-height:1.55;margin:8px 0 14px}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono);font-variant-numeric:tabular-nums}th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--ink3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.eq{width:100%;height:150px;display:block;margin:10px 0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line2);background:var(--s3);color:var(--ink);font:700 13px var(--mono);cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--lime);border-color:var(--lime);color:#0b1205}
+.note{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.err{border:1px solid rgba(255,122,138,.4);background:rgba(255,122,138,.06);border-radius:14px;padding:12px 14px;color:#ffc2ca;font-size:13px;margin-top:12px}
+.fade-in{animation:fade .35s}
+.trend{font:600 11.5px var(--mono);color:var(--amb);margin:-4px 0 10px}
+</style></head><body>
+<div class="wrap">
+<header><div class="hrow">
+  <a class="brand" href="./" title="Back to Fairline"><span class="mark"></span><span><b>HUNTER</b><small>FAIRLINE · STRATEGY LAB</small></span></a>
+  <span id="pill" class="pill"><span class="dot"></span><span id="pillT">Connecting…</span></span>
+</div></header>
+<main id="main"></main>
+</div>
+<nav id="nav">
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="3"/></svg>Radar</button>
+  <button data-t="strats"><svg viewBox="0 0 24 24"><path d="M4 18 9 12l4 3 7-9"/><path d="M4 6v12h16"/></svg>Rules</button>
+  <button data-t="research"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg>Research</button>
+  <button data-t="log"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Log</button>
+  <button data-t="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>How</button>
+</nav>
+<div id="sheet" class="sheet" hidden><div class="panel" id="panel"></div></div>
+<script>
+'use strict';
+const SRC_DEFAULT='https://raw.githubusercontent.com/7ITB7/fairline/hunter-data/state.json';
+const SRC=localStorage.getItem('hunter.src')||SRC_DEFAULT;
+let S=null,TAB=localStorage.getItem('hunter.tab')||'home',ERR=null,LOADED=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(x,d=1)=>x==null||isNaN(x)?'—':(x>=0?'+':'')+(x*100).toFixed(d)+'%';
+const cls=x=>x==null?'mut':x>0?'pos':x<0?'neg':'mut';
+const nf=n=>n==null?'—':Number(n).toLocaleString('en-US');
+const ago=t=>{if(!t)return'never';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const dfmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'—';
+const tfmt=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+const FAM={favlong:'Favorite–longshot',momentum:'Momentum',reversion:'Mean reversion',vol:'Volatility',late:'Near expiry',micro:'Spreads & flow',model:'Fair value'};
+function nextScan(){const d=new Date();for(let k=0;k<80;k++){const t=new Date(d.getTime()+k*60000);if([7,27,47].includes(t.getUTCMinutes()))return Math.max(1,k)}return 20}
+
+async function load(){
+  try{const r=await fetch(SRC+'?t='+Date.now(),{cache:'no-store'});if(r.status===404)throw new Error('No results yet. The first scan is still running on GitHub.');if(!r.ok)throw new Error('HTTP '+r.status);
+    S=await r.json();ERR=null;LOADED=Date.now();try{localStorage.setItem('hunter.cache',JSON.stringify(S))}catch(e){}}
+  catch(e){ERR=e.message;if(!S){try{S=JSON.parse(localStorage.getItem('hunter.cache'))}catch(_){}}}
+  render();
+}
+function pill(){const p=$('#pill'),t=$('#pillT');if(!S){p.className='pill';t.textContent=ERR?'Waiting for first scan':'Connecting…';return}
+  const m=(Date.now()-S.updated)/60000;p.className='pill '+(m<45?'on':m<120?'late':'down');
+  t.textContent=m<45?`Scanning · next ~${nextScan()}m`:m<120?`Last scan ${ago(S.updated)}`:`Paused · ${ago(S.updated)}`}
+
+function render(){pill();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  const M=$('#main');if(!S){M.innerHTML=`<div class="card fade-in" style="margin-top:14px"><div class="verdict collecting"><b>Starting up</b>${esc(ERR||'Loading results…')}</div><p class="note">The scanner runs on GitHub every 20 minutes, even when this page is closed. This page just shows what it found.</p></div>`;return}
+  M.innerHTML=({home,strats,research,log:logv,about})[TAB]();M.classList.add('fade-in');
+  if(TAB==='home')drawRadar();document.querySelectorAll('canvas.spark').forEach(c=>spark(c,JSON.parse(c.dataset.c||'[]')));
+  M.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openStrat(b.dataset.open));}
+
+function counts(){const t=S.totals||{};const fw=S.forward||[];return{tested:t.tested||0,ht:t.holdoutTests||0,fw:fw.length,hold:fw.filter(s=>s.stage==='holding').length,buried:t.buried||0}}
+function home(){const c=counts(),d=S.data||{},v=S.verdict||{level:'collecting',text:'Collecting data.'};
+  const lvl={none:'No proven edge yet',forward:'Under forward test',holding:'Holding up',collecting:'Collecting history'}[v.level]||'Status';
+  let h=`<div class="card" style="margin-top:10px"><div class="hero"><canvas id="radar" width="300" height="300"></canvas>
+   <div class="big"><div class="stat"><span>Rules tested</span><b>${nf(c.tested)}</b></div><div class="stat"><span>Unseen-data tests</span><b>${nf(c.ht)}</b></div>
+   <div class="stat"><span>Paper-trading</span><b class="c">${c.fw}</b></div><div class="stat"><span>Holding up</span><b class="l">${c.hold}</b></div></div></div>
+   <div class="verdict ${esc(v.level)}"><b>${lvl}</b>${esc(v.text)}</div>
+   <div class="meta"><span>${nf(d.events)} hourly events</span><span>${nf(d.days)} days</span><span>${dfmt(d.from)} → ${dfmt(d.to)}</span><span>scan #${S.runs}</span>${Object.entries(S.moves||{}).filter(([,m])=>m.train!=null).map(([a,m])=>`<span>${esc(a)} ${pct(m.train,0)} then ${pct(m.hold,0)}</span>`).join('')}</div>
+   ${ERR?`<div class="err">Couldn't refresh just now (${esc(ERR)}). Showing the last results.</div>`:''}${S.lastError&&Date.now()-S.lastError.t<3*3600e3?`<div class="err">Last scan hit a problem: ${esc(S.lastError.msg)}</div>`:''}</div>`;
+  const live=(S.live||[]).filter(x=>Date.now()-x.at<70*60000);
+  h+=`<h2>Paper calls right now <small>as of ${ago(S.updated)}</small></h2>`;
+  h+=live.length?live.map(x=>`<div class="call"><div class="px">${x.px}¢</div><div class="w"><b>${esc(x.side)} · ${esc(x.a)} above $${nf(Math.round(x.strike))}</b><br>${esc(x.name)} · ${x.mtc} min to close · paper only</div></div>`).join(''):`<div class="empty">No rule under test wants a trade on the hour that's open now.</div>`;
+  const fw=S.forward||[];
+  h+=`<h2>Being paper-traded <small>${fw.length}</small></h2>`+(fw.length?fw.map(card).join(''):`<div class="empty">Nothing has passed the unseen-data test yet. That's normal — most ideas fail it.</div>`);
+  h+=`<h2>Your ideas, tested <small>all data</small></h2>`+(S.baselines||[]).map(b=>card({...b,stage:'base',train:b.all,curve:b.curve,_p:b.p})).join('');
+  return h}
+function card(s){const st=s.stage||'train';const lab={holding:'Holding up',forward:'Forward test',train:'Training only',dead:'Retired',base:'Your idea',failed:'Retired'}[st];
+  const cur=s.fwdCurve&&s.fwdCurve.length>1?s.fwdCurve:s.curve||[];
+  const cellS=(t,x,lbl)=>`<div class="cell"><span>${lbl}</span>${x&&x.n?`<b class="${cls(x.roi)}">${pct(x.roi)}</b><i>${x.n}</i>`:'<b class="mut">—</b>'}</div>`;
+  const trio=st==='base'?`${cellS(0,s.train,'All data')}<div class="cell"><span>Win rate</span><b>${s.train?.n?(s.train.win*100).toFixed(0)+'%':'—'}</b></div><div class="cell"><span>Luck?</span><b class="${s._p<0.05?'pos':'mut'}">${s._p<0.05?'Unlikely':'Can\'t rule out'}</b></div>`:`${cellS(0,s.train,'Training')}${cellS(0,s.hold,'Unseen')}${cellS(0,s.fwd,'Forward')}`;
+  return`<button class="strat ${st}" data-open="${esc(s.id)}"><div class="stop"><div class="sname">${esc(s.name)}</div><span class="badge ${st==='failed'?'dead':st}">${lab}</span></div><div class="sdesc">${esc(s.desc)}</div>${s.trend?`<div class="trend">⚠ Trend-rider: may only work while prices keep ${/fell/.test(s.trend)?'falling':'rising'}</div>`:''}<div class="trio">${trio}</div>${cur.length>1?`<canvas class="spark" data-c='${esc(JSON.stringify(cur.map(p=>p[1])))}'></canvas>`:''}</button>`}
+function strats(){const c=S.candidates||[],g=S.graveyard||[];
+  let h=`<h2>Being paper-traded <small>${(S.forward||[]).length}</small></h2>`+((S.forward||[]).map(card).join('')||`<div class="empty">None yet.</div>`);
+  h+=`<h2>Best in training <small>not proven</small></h2><p class="note" style="margin:-4px 2px 6px">These only looked good on the older data the search was allowed to see. Most fail the unseen-data test.</p>`+(c.map(x=>card({...x,stage:'train'})).join('')||`<div class="empty">Nothing yet.</div>`);
+  h+=`<h2>Graveyard <small>${nf(S.totals?.buried||0)} retired</small></h2><details><summary>Why recent rules were retired ▾</summary><div class="in">${g.slice(0,25).map(x=>`<div class="gy"><b>${esc(x.name)}</b><br>${esc(x.why)}</div>`).join('')||'<div class="gy">Empty so far.</div>'}</div></details>`;
+  return h}
+function research(){const r=S.research||[];const ai=S.ai||{};
+  let h=`<h2>What it's reading <small>${r.length} items</small></h2><p class="note" style="margin:-4px 2px 8px">Each scan reads new papers and posts, tags the ideas in them, and turns those themes into new rules to test.${ai.enabled?` AI ideas are on (${esc(ai.model||'')}, $${(ai.spentToday||0).toFixed(3)} today, cap $${(S.cfg?.aiDailyCapUSD??0.05).toFixed(2)}).`:' AI ideas are off (no key added) — research still works without it.'}</p>`;
+  h+=r.length?r.map(x=>`<div class="rs"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a><p>${esc(x.summary)}</p><div class="tags"><span class="tag src">${esc(x.src)} · ${esc(x.date)}</span>${(x.tags||[]).map(t=>`<span class="tag">${esc(FAM[t]||t)}</span>`).join('')}${x.spawned?`<span class="tag sp">${nf(x.spawned)} rules tested</span>`:''}</div></div>`).join(''):`<div class="empty">No research read yet.</div>`;
+  return h}
+function logv(){const L=S.log||[];const runs={};L.forEach(x=>{(runs[x.run]=runs[x.run]||[]).push(x)});
+  return`<h2>Scanner activity <small>newest first</small></h2><div class="log">`+Object.keys(runs).sort((a,b)=>b-a).slice(0,20).map(k=>`<div class="run"><h4>Scan #${k} · ${tfmt(runs[k][runs[k].length-1].t)}</h4>${runs[k].slice().reverse().map(x=>`<div>${esc(x.s)}</div>`).join('')}</div>`).join('')+`</div>`}
+function about(){const c=S.cfg||{};const sp=S.split;return`<h2>How it works</h2><div class="card prose">
+<p><b>It runs by itself.</b> A free scheduled job on GitHub wakes up every 20 minutes (GitHub sometimes runs it a bit late), even when this page is closed. It pulls every settled Kalshi hourly BTC and ETH "above $K" market with real minute-by-minute bid and ask prices, plus Coinbase prices.</p>
+<h3>How a rule earns trust</h3><ol>
+<li><b>Training:</b> it invents and evolves thousands of rules, but may only look at the <b>older</b> ${Math.round((1-(c.holdFrac||.35))*100)}% of days${sp?` (${dfmt(sp.train.from)}–${dfmt(sp.train.to)})`:''}.</li>
+<li><b>Fragility check:</b> small tweaks of a good rule must also make money, or it's thrown out as a fluke.</li>
+<li><b>Unseen-data test:</b> survivors run once on the newest days${sp?` (${dfmt(sp.hold.from)}–${dfmt(sp.hold.to)})`:''} they never saw. They must make money and clear p &lt; ${c.holdP??0.01} with a day-by-day bootstrap.</li>
+<li><b>Forward paper trading:</b> passers are frozen and tracked only on hours that happen <b>after</b> they were frozen. "Holding up" means ${30}+ forward trades, still profitable, p &lt; 0.05.</li></ol>
+<p>Every trade pays the Kalshi fee (figured on ${c.contracts||10} contracts) plus ${c.slip??1}¢ of slippage on each fill, buys at the ask and sells at the bid. One trade per hourly event, so 20 nearly-identical strikes can't fake a winning streak.</p>
+<p><b>Honest limits:</b> passing tests is not a promise of profit. With many tests, some flukes pass by luck — the home screen counts them. Quoted prices don't show how many contracts were available, and it never places real trades or moves money.</p>
+<h3>Costs</h3><p>The scanner and this page are free (public GitHub repo). AI ideas are optional and capped at <b>$${(c.aiDailyCapUSD??0.05).toFixed(2)}/day</b>.</p>
+<h3>Turn on AI ideas (optional)</h3><ol><li>On GitHub, open the <b>fairline</b> repo → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b>.</li><li>Tap <b>New repository secret</b>, name it <code>OPENROUTER_API_KEY</code>, paste your OpenRouter key, save.</li><li>Optional: under <b>Variables</b>, set <code>AI_DAILY_CAP_USD</code> (default 0.05).</li></ol>
+<p class="note">Results file: <code>${esc(SRC.replace('https://',''))}</code></p></div>
+<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><a class="btn" href="./">← Back to Fairline</a><button class="btn" id="rf">Refresh now</button></div>`}
+
+function find(id){return[...(S.forward||[]),...(S.candidates||[]).map(x=>({...x,stage:'train'})),...(S.graveyard||[]).map(x=>({...x,stage:'dead'})),...(S.baselines||[]).map(b=>({...b,stage:'base',train:b.all,_p:b.p}))].find(x=>x.id===id)}
+function openStrat(id){const s=find(id);if(!s)return;const row=(l,x,p)=>x&&x.n?`<tr><td>${l}</td><td>${x.n}</td><td>${(x.win*100).toFixed(0)}%</td><td class="${cls(x.roi)}">${pct(x.roi)}</td><td class="${cls(x.cents)}">${x.cents>=0?'+':''}${x.cents.toFixed(1)}¢</td><td>${p!=null?p.toFixed(3):'—'}</td></tr>`:`<tr><td>${l}</td><td colspan="5" class="mut">${l==='Forward'&&s.stage==='forward'?'waiting for new hours':'—'}</td></tr>`;
+  const o=s.origin||{};const orig=o.type==='research'?`Inspired by research: <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a> (${esc(FAM[o.fam]||o.fam)})`:o.type==='ai'?`AI idea (${esc(o.model)}): ${esc(o.why)}`:o.type==='evolved'?'Evolved from earlier good rules':o.type==='random'?'Random exploration':s.stage==='base'?'An idea you traded before, tested on all the data':'';
+  const tr=(s.fwdTrades&&s.fwdTrades.length?s.fwdTrades:s.sample)||[];const cur=(s.fwdCurve&&s.fwdCurve.length>1)?s.fwdCurve:s.curve;
+  $('#panel').innerHTML=`<div class="grab"></div><div class="stop"><h3>${esc(s.name)}</h3><span class="badge ${s.stage==='failed'?'dead':esc(s.stage)}">${esc({holding:'Holding up',forward:'Forward test',train:'Training only',dead:'Retired',base:'Your idea',failed:'Retired'}[s.stage]||'')}</span></div>
+  <div class="full">${esc(s.desc)}</div>${s.trend?`<div class="verdict none"><b>Trend warning</b>${esc(s.trend)}</div>`:''}${s.why?`<div class="verdict none"><b>Why retired</b>${esc(s.why)}</div>`:''}
+  <table><tr><th>Window</th><th>Trades</th><th>Win</th><th>Per trade</th><th>¢/contract</th><th>Luck p</th></tr>${s.stage==='base'?row('All data',s.train,s._p):row('Training',s.train)+row('Unseen',s.hold,s.holdP)+row('Forward',s.fwd,s.fwd?.p)}</table>
+  ${s.stab!=null?`<p class="note">Fragility check: ${Math.round(s.stab*100)}% of small tweaks still made money in training.${s.frozen?` Frozen ${tfmt(s.frozen)}.`:''}</p>`:''}
+  ${cur&&cur.length>1?`<canvas class="eq" id="eq"></canvas><p class="note" style="margin-top:-4px">${s.fwdCurve&&s.fwdCurve.length>1?'Forward paper P&L':'Running P&L'} in cents per contract.</p>`:''}
+  ${orig?`<p class="note">${orig}</p>`:''}
+  ${tr.length?`<h2>Recent trades</h2><table><tr><th>Hour</th><th>Buy</th><th>Price</th><th>Left</th><th>Result</th></tr>${tr.slice().reverse().map(t=>`<tr><td>${tfmt(t.t)}</td><td>${esc(t.a)} ${esc(t.side)} $${nf(Math.round(t.k))}</td><td>${t.px}¢</td><td>${t.mtc}m</td><td class="${cls(t.pnl)}">${t.pnl>=0?'+':''}${t.pnl.toFixed(1)}¢ ${t.how==='settled'?'':'· '+esc(t.how)}</td></tr>`).join('')}</table>`:''}
+  <div style="margin-top:16px"><button class="btn" id="cls">Close</button></div>`;
+  $('#sheet').hidden=false;$('#cls').onclick=closeSheet;if(cur&&cur.length>1)eq($('#eq'),cur);}
+function closeSheet(){$('#sheet').hidden=true}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);return[x,r.width,r.height]}
+function spark(c,v){if(v.length<2)return;const[x,w,h]=fit(c);const lo=Math.min(0,...v),hi=Math.max(0,...v),sy=y=>h-3-(y-lo)/((hi-lo)||1)*(h-6);
+  x.strokeStyle='rgba(147,160,179,.25)';x.setLineDash([3,3]);x.beginPath();x.moveTo(0,sy(0));x.lineTo(w,sy(0));x.stroke();x.setLineDash([]);
+  const up=v[v.length-1]>=0;x.strokeStyle=up?'#b4f05a':'#ff7a8a';x.lineWidth=1.6;x.beginPath();v.forEach((y,i)=>{const px=i/(v.length-1)*w;i?x.lineTo(px,sy(y)):x.moveTo(px,sy(y))});x.stroke()}
+function eq(c,pts){const[x,w,h]=fit(c);const v=pts.map(p=>p[1]);const lo=Math.min(0,...v),hi=Math.max(0,...v),P=12,sy=y=>h-P-(y-lo)/((hi-lo)||1)*(h-2*P);
+  x.fillStyle='#5d6878';x.font='10px ui-monospace,monospace';x.fillText((hi>=0?'+':'')+hi.toFixed(0)+'¢',6,P+2);x.fillText(lo.toFixed(0)+'¢',6,h-4);
+  x.strokeStyle='rgba(147,160,179,.25)';x.setLineDash([3,3]);x.beginPath();x.moveTo(0,sy(0));x.lineTo(w,sy(0));x.stroke();x.setLineDash([]);
+  const g=x.createLinearGradient(0,0,0,h);const up=v[v.length-1]>=0;g.addColorStop(0,up?'rgba(180,240,90,.25)':'rgba(255,122,138,.25)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.beginPath();v.forEach((y,i)=>{const px=i/(v.length-1)*w;i?x.lineTo(px,sy(y)):x.moveTo(px,sy(y))});x.lineTo(w,sy(0));x.lineTo(0,sy(0));x.fillStyle=g;x.fill();
+  x.strokeStyle=up?'#b4f05a':'#ff7a8a';x.lineWidth=2;x.beginPath();v.forEach((y,i)=>{const px=i/(v.length-1)*w;i?x.lineTo(px,sy(y)):x.moveTo(px,sy(y))});x.stroke()}
+
+// radar: one blip per rule — lime = holding up, cyan = forward test, violet = training, coral = retired. The sweep shows it's alive.
+let RAF=0;
+function drawRadar(){cancelAnimationFrame(RAF);const c=$('#radar');if(!c)return;const[x,w,h]=fit(c);const cx=w/2,cy=h/2,R=Math.min(w,h)/2-4;
+  const hash=s=>{let a=2166136261;for(const ch of s)a=Math.imul(a^ch.charCodeAt(0),16777619);return(a>>>0)/2**32};
+  const bl=[];(S.forward||[]).forEach(s=>bl.push({id:s.id,c:s.stage==='holding'?'#b4f05a':'#4fd8ee',r:s.stage==='holding'?3.6:3,d:.25+.3*hash(s.id+'d')}));
+  (S.candidates||[]).forEach(s=>bl.push({id:s.id,c:'#b49cff',r:2.2,d:.5+.3*hash(s.id+'d')}));(S.graveyard||[]).slice(0,30).forEach(s=>bl.push({id:s.id,c:'#ff7a8a',r:1.6,d:.78+.2*hash(s.id+'d')}));
+  bl.forEach(b=>b.a=hash(b.id)*Math.PI*2);const t0=performance.now();
+  const frame=t=>{const ang=((t-t0)/1000*1.1)%(Math.PI*2);x.clearRect(0,0,w,h);
+    x.strokeStyle='rgba(147,160,179,.14)';x.lineWidth=1;for(const k of[1,.66,.33]){x.beginPath();x.arc(cx,cy,R*k,0,7);x.stroke()}
+    x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx+R,cy);x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke();
+    const live=S&&Date.now()-S.updated<45*60000;
+    if(live){const gr=x.createConicGradient?x.createConicGradient(ang-Math.PI/2.2,cx,cy):null;if(gr){gr.addColorStop(0,'rgba(180,240,90,0)');gr.addColorStop(.12,'rgba(180,240,90,.22)');gr.addColorStop(.121,'rgba(180,240,90,0)');x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R,0,7);x.fill()}
+      x.strokeStyle='rgba(180,240,90,.7)';x.lineWidth=1.4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(ang),cy+R*Math.sin(ang));x.stroke()}
+    for(const b of bl){let da=(ang-b.a)%(Math.PI*2);if(da<0)da+=Math.PI*2;const glow=live?Math.max(.35,1-da/(Math.PI*2)*1.4):.7;
+      x.globalAlpha=glow;x.fillStyle=b.c;x.beginPath();x.arc(cx+R*b.d*Math.cos(b.a),cy+R*b.d*Math.sin(b.a),b.r,0,7);x.fill();x.globalAlpha=1}
+    x.fillStyle='#b4f05a';x.beginPath();x.arc(cx,cy,2.5,0,7);x.fill();
+    if(TAB==='home'&&document.body.contains(c))RAF=requestAnimationFrame(frame)};RAF=requestAnimationFrame(frame)}
+
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.t;localStorage.setItem('hunter.tab',TAB);scrollTo(0,0);render();if(TAB==='about'){const r=$('#rf');if(r)r.onclick=load}};
+document.addEventListener('click',e=>{if(e.target.id==='rf')load()});
+load();setInterval(load,60000);setInterval(pill,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LOADED>30000)load()});
+</script></body></html>

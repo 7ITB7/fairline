@@ -54,7 +54,7 @@ async function getJSON(url, { tries = 4, timeout = 15000, headers } = {}) {
   }
 }
 async function kget(p) {
-  const gap = 140 - (Date.now() - kLast); if (gap > 0) await sleep(gap); kLast = Date.now();
+  const at = Math.max(Date.now(), kLast); kLast = at + 95; if (at > Date.now()) await sleep(at - Date.now()); // ~10 requests/second, shared by all workers
   try { return await getJSON(KAPI[kHost] + p); }
   catch (e) { if (/HTTP 4(03|04)|fetch failed|abort/i.test(e.message) && kHost === 0) { kHost = 1; return getJSON(KAPI[kHost] + p); } throw e; }
 }
@@ -127,29 +127,35 @@ async function fetchEvent(a, ev, closeHint) {
   return { close, open: start, settle: num(ms[0].expiration_value), m: out };
 }
 async function fetchNewEvents(budgetEnd) {
-  const idx = readJSON(P('kx', 'index.json'), { done: {}, oldest: {} });
-  let got = 0, calls = 0, cutoff = 0;
+  const idx = readJSON(P('kx', 'index.json'), { done: {} });
+  let got = 0, cutoff = 0;
   try { cutoff = Date.parse((await kget('/historical/cutoff')).market_settled_ts) || 0; } catch { }
+  // 1. list settled events not yet stored (newest first), per asset
+  const todo = {};
   for (const a of Object.keys(SERIES)) {
-    let cursor = '', pages = 0, stop = false;
-    while (!stop && Date.now() < budgetEnd && pages++ < 40) {
+    todo[a] = []; let cursor = '', pages = 0;
+    while (Date.now() < budgetEnd && pages++ < 30) {
       let d; try { d = await kget(`/events?series_ticker=${SERIES[a]}&status=settled&limit=200${cursor ? '&cursor=' + cursor : ''}`); }
       catch (e) { log(`⚠️ couldn't list ${a} events: ${e.message}`); break; }
       const evs = d.events || []; if (!evs.length) break;
-      if (cutoff && evs.every(e => Date.parse(e.strike_date) < cutoff)) break;
-      for (const e of evs) {
-        if (cutoff && Date.parse(e.strike_date) < cutoff) continue;
-        if (Date.now() > budgetEnd) { stop = true; break; }
-        const t = e.event_ticker; if (idx.done[t] !== undefined) continue;
-        try {
-          const r = await fetchEvent(a, t, Date.parse(e.strike_date)); calls += 3;
-          if (r) { kxDay(a, dayOf(r.close - 1))[t] = r; got++; idx.done[t] = r.close; }
-          else idx.done[t] = 0;
-        } catch (err) { if (/HTTP 4/.test(err.message)) idx.done[t] = 0; else log(`⚠️ ${t}: ${err.message}`); }
-      }
+      for (const e of evs) { const sd = Date.parse(e.strike_date) || 0; if (cutoff && sd && sd < cutoff) continue; if (idx.done[e.event_ticker] === undefined) todo[a].push({ t: e.event_ticker, sd }); }
+      if (cutoff && evs.every(e => (Date.parse(e.strike_date) || Infinity) < cutoff)) break;
       cursor = d.cursor; if (!cursor) break;
     }
+    todo[a].sort((x, y) => y.sd - x.sd);
   }
+  // 2. interleave assets so both fill up, newest first; 4 at a time
+  const q = []; const as = Object.keys(todo); for (let i = 0; as.some(a => i < todo[a].length); i++) for (const a of as) if (todo[a][i]) q.push({ a, ...todo[a][i] });
+  const pending = q.length;
+  const worker = async () => {
+    while (q.length && Date.now() < budgetEnd) {
+      const { a, t, sd } = q.shift();
+      try { const r = await fetchEvent(a, t, sd); if (r) { kxDay(a, dayOf(r.close - 1))[t] = r; got++; idx.done[t] = r.close; } else idx.done[t] = 0; }
+      catch (err) { if (/HTTP 4/.test(err.message)) idx.done[t] = 0; else log(`⚠️ ${t}: ${err.message}`); }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (q.length) log(`⏳ ${q.length} of ${pending} older events still to download — next scans will keep filling in history`);
   for (const k in kxCache) writeJSON(P('kx', k.slice(0, 3), k.slice(3) + '.json.gz'), kxCache[k]);
   writeJSON(P('kx', 'index.json'), idx);
   return got;
@@ -242,7 +248,10 @@ function stats(tr) {
   const n = tr.length; if (!n) return { n: 0 };
   let s = 0, s2 = 0, c = 0, w = 0, eq = 0, pk = 0, dd = 0, gp = 0, gl = 0;
   for (const t of tr) { s += t.roi; s2 += t.roi * t.roi; c += t.pnl; if (t.pnl > 0) { w++; gp += t.pnl; } else gl -= t.pnl; eq += t.pnl; pk = Math.max(pk, eq); dd = Math.max(dd, pk - eq); }
-  const mean = s / n, sd = Math.sqrt(Math.max(s2 / n - mean * mean, 1e-12));
+  // a trade bought at c cents that is held to settlement has ROI variance of at least (1-q)/q with q=c/100,
+  // so a lucky run with no losses can't look like a sure thing
+  let tv = 0; for (const t of tr) { const q = Math.min(0.995, Math.max(0.01, (t.px + CFG.slip) / 100)); tv += t.how === 'settled' ? (1 - q) / q : 0.25 * (1 - q) / q; }
+  const mean = s / n, sd = Math.sqrt(Math.max(s2 / n - mean * mean, tv / n, 1e-12));
   const days = new Set(tr.map(t => t.day)).size;
   return { n, days, win: w / n, roi: mean, sd, t: mean / sd * Math.sqrt(n), cents: c / n, total: c, dd, pf: gl > 0 ? gp / gl : (gp > 0 ? 99 : 0), avgPx: tr.reduce((x, t) => x + t.px, 0) / n };
 }
@@ -253,6 +262,13 @@ function bootP(tr, B = 2000, seed = 7) {
   let le = 0; for (let b = 0; b < B; b++) { let s = 0, n = 0; for (let k = 0; k < D; k++) { const d = days[(R() * D) | 0]; for (const x of d) { s += x; n++; } } if (!n || s / n <= 0) le++; }
   return (le + 1) / (B + 1);
 }
+// "the market was right" test: if every price were the true chance of winning, how often would luck alone do this well?
+function fairP(tr, B = 4000, seed = 11) {
+  if (tr.length < 5) return 1; const obs = tr.reduce((s, t) => s + t.pnl, 0); let r = seed >>> 0; const R = () => (r = (r * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  let ge = 0; for (let b = 0; b < B; b++) { let sum = 0; for (const t of tr) { const e = t.px + CFG.slip; sum += (R() < t.px / 100 ? 100 : 0) - e - feeC(t.px); } if (sum >= obs) ge++; }
+  return (ge + 1) / (B + 1);
+}
+const luckP = tr => Math.max(bootP(tr), fairP(tr));
 function curve(tr, pts = 120) { const out = []; let eq = 0; const step = Math.max(1, Math.ceil(tr.length / pts)); tr.forEach((t, i) => { eq += t.pnl; if (i % step === 0 || i === tr.length - 1) out.push([t.t, +eq.toFixed(1)]); }); return out; }
 
 // ---------------------------------------------------------------- genomes
@@ -350,7 +366,8 @@ async function research(st) {
     const x = await getJSON(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(qh)}&tags=story&hitsPerPage=8`, { tries: 2 });
     for (const h of x.hits || []) {
       const url = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`; if (have.has(url) || !h.title) continue;
-      items.push(tagItem({ src: 'Hacker News', title: h.title, url, date: (h.created_at || '').slice(0, 10), summary: (h.story_text || '').replace(/<[^>]+>/g, ' ').slice(0, 300) })); have.add(url); added++;
+      const it = tagItem({ src: 'Hacker News', title: h.title, url, date: (h.created_at || '').slice(0, 10), summary: (h.story_text || '').replace(/<[^>]+>/g, ' ').slice(0, 300) }); have.add(url);
+      if (it.tags.length) { items.push(it); added++; }
     }
   } catch (e) { log(`⚠️ Hacker News: ${e.message}`); }
   st.research = items.sort((a, b) => (b.found || 0) - (a.found || 0)).slice(0, 60);
@@ -440,6 +457,7 @@ async function main() {
   log(`📥 Pulled ${got} new settled hourly events from Kalshi${spotCalls ? `, ${spotCalls} spot-price pages from Coinbase` : ''}`);
 
   const evs = loadDataset();
+  if (!st.seenAt || evs.length > st.seenAt * 1.25) { if (st.seenAt) log(`♻️ Data grew ${Math.round((evs.length / st.seenAt - 1) * 100)}% — old rules get a fresh look`); seen.clear(); st.seenAt = Math.max(evs.length, 1); }
   const daysAll = [...new Set(evs.map(e => e.day))];
   st.data = { events: evs.length, days: daysAll.length, from: evs[0]?.close || null, to: evs.at(-1)?.close || null, btc: evs.filter(e => e.a === 'BTC').length, eth: evs.filter(e => e.a === 'ETH').length, markets: evs.reduce((s, e) => s + e.m.length, 0) };
   const volMed = {}; for (const a of Object.keys(SERIES)) { const v = evs.filter(e => e.a === a).flatMap(e => e.f.filter(Boolean).map(f => f.sig)).filter(Boolean).sort((x, y) => x - y); volMed[a] = v[(v.length / 2) | 0] || 1; }
@@ -458,6 +476,12 @@ async function main() {
   const cutDay = daysAll[Math.floor(daysAll.length * (1 - CFG.holdFrac))];
   const train = evs.filter(e => e.day < cutDay), hold = evs.filter(e => e.day >= cutDay);
   st.split = { train: { from: train[0].close, to: train.at(-1).close, n: train.length }, hold: { from: hold[0].close, to: hold.at(-1).close, n: hold.length } };
+  // how much each coin moved in each window: a rule that only bets one direction may just be riding that trend
+  const move = (L, a) => { const x = L.filter(e => e.a === a && e.f[0]); return x.length > 1 ? x.at(-1).f[58]?.s / x[0].f[0].s - 1 : null; };
+  st.moves = {}; for (const a of Object.keys(SERIES)) st.moves[a] = { train: move(train, a), hold: move(hold, a) };
+  const trendRisk = g => { const as = g.asset === 'ALL' ? Object.keys(SERIES) : [g.asset]; if (g.side === 'ANY') return null;
+    const dir = g.side === 'NO' ? -1 : 1; const hit = as.filter(a => st.moves[a]?.train != null && st.moves[a].train * dir > 0.04 && st.moves[a].hold * dir > 0.02);
+    return hit.length ? `Only bets ${g.side === 'NO' ? 'against' : 'on'} the price going up, and ${hit.join('/')} ${dir < 0 ? 'fell' : 'rose'} in both test windows. It may just be riding that trend.` : null; };
 
   // 3. baselines — the ideas Ken already tried, tested honestly on everything
   const BASE = [
@@ -467,7 +491,7 @@ async function main() {
     { id: 'base-coin', name: 'Coin flips 45–55¢, 30 min out', g: norm({ asset: 'ALL', side: 'ANY', plo: 45, phi: 55, mlo: 25, mhi: 35, pick: 'edge' }) },
     { id: 'base-model', name: 'Model says 5¢+ cheap', g: norm({ asset: 'ALL', side: 'ANY', plo: 5, phi: 95, mlo: 5, mhi: 50, emin: 5, pick: 'edge' }) },
   ];
-  st.baselines = BASE.map(b => { const tr = backtest(b.g, evs, volMed); const s = stats(tr); return { ...b, desc: describe(b.g), all: s, p: bootP(tr), curve: curve(tr) }; });
+  st.baselines = BASE.map(b => { const tr = backtest(b.g, evs, volMed); const s = stats(tr); return { ...b, desc: describe(b.g), all: s, p: luckP(tr), curve: curve(tr) }; });
 
   // 4. search on TRAIN only
   const endSearch = Math.min(T0 + BUDGET.fetchMs + BUDGET.searchMs, Date.now() + BUDGET.searchMs);
@@ -516,9 +540,9 @@ async function main() {
     if (prevIds.has(id)) continue;
     const mine = evSet(c.g); if (liveSets.some(o => jac(mine, o) > 0.6)) continue; // near-twin of a rule already being tested
 
-    const base = { id, name: shortName(c.g), g: c.g, desc: describe(c.g), origin: c.origin, born: Date.now(), train: c.s, stab: c.stab };
+    const base = { id, name: shortName(c.g), g: c.g, desc: describe(c.g), origin: c.origin, born: Date.now(), train: c.s, stab: c.stab, trend: trendRisk(c.g) };
     if (c.stab < 0.6) { st.graveyard.unshift({ ...base, why: `Fragile: only ${Math.round(c.stab * 100)}% of small tweaks still made money in training.` }); st.totals.buried++; continue; }
-    const tr = backtest(c.g, hold, volMed); const s = stats(tr); const p = bootP(tr); st.totals.holdoutTests++;
+    const tr = backtest(c.g, hold, volMed); const s = stats(tr); const p = luckP(tr); st.totals.holdoutTests++;
     if (s.n >= CFG.minHoldN && s.roi > 0 && p < CFG.holdP) {
       const sObj = { ...base, hold: s, holdP: p, frozen: Date.now(), stage: 'forward', fwd: { n: 0 }, fwdTrades: [], curve: curve(tr), sample: tr.slice(-12) };
       st.forward.unshift(sObj); st.totals.promoted++; liveSets.push(mine);
@@ -533,7 +557,8 @@ async function main() {
   // 6. forward test: frozen strategies on data that arrived AFTER they were frozen
   for (const s of st.forward) {
     const fresh = evs.filter(e => e.close > s.frozen); const tr = backtest(s.g, fresh, volMed); const f = stats(tr);
-    s.fwd = { ...f, p: tr.length ? bootP(tr) : 1 }; s.fwdCurve = curve(tr); s.fwdTrades = tr.slice(-15);
+    s.fwd = { ...f, p: tr.length ? luckP(tr) : 1 }; s.fwdCurve = curve(tr); s.fwdTrades = tr.slice(-15);
+    s.trend = trendRisk(s.g);
     if (f.n >= CFG.fwdKillN && f.roi < 0) { s.stage = 'failed'; s.why = `Lost money in forward paper trading (${f.n} trades, ${(f.roi * 100).toFixed(1)}% per trade).`; }
     else if (f.n >= CFG.fwdJudgeN && f.roi > 0 && s.fwd.p < 0.05) s.stage = 'holding';
     else s.stage = 'forward';
@@ -550,7 +575,7 @@ async function main() {
   const holding = st.forward.filter(s => s.stage === 'holding');
   const expFalse = (st.totals.holdoutTests * CFG.holdP).toFixed(1);
   if (holding.length) st.verdict = { level: 'holding', text: `${holding.length} rule${holding.length > 1 ? 's are' : ' is'} still making money in forward paper trading after passing the unseen-data test. Still paper only — keep watching it before risking money.` };
-  else if (st.forward.length) st.verdict = { level: 'forward', text: `${st.forward.length} rule${st.forward.length > 1 ? 's' : ''} passed the unseen-data test and ${st.forward.length > 1 ? 'are' : 'is'} being paper-traded on new hours. Out of ${st.totals.holdoutTests} unseen-data tests, about ${expFalse} would pass by luck alone, so this proves nothing yet.` };
+  else if (st.forward.length) { const tr = st.forward.filter(s => s.trend).length; st.verdict = { level: 'forward', text: `${st.forward.length} rule${st.forward.length > 1 ? 's' : ''} passed the unseen-data test and ${st.forward.length > 1 ? 'are' : 'is'} being paper-traded on new hours. Out of ${st.totals.holdoutTests} unseen-data tests, about ${expFalse} would pass by luck alone${tr ? `, and ${tr === st.forward.length ? (tr > 1 ? 'all of them look' : 'it looks') : tr + ' look'} like trend-riders` : ''}, so this proves nothing yet.` }; }
   else st.verdict = { level: 'none', text: `Nothing has beaten luck yet. ${st.totals.tested.toLocaleString('en-US')} rules tested; every one that looked good in training failed on unseen data or was too fragile.` };
   st.expectedFalsePasses = +expFalse;
   return finish(st, seen);
