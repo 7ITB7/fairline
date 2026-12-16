@@ -1,0 +1,14 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -m 20 -o /dev/null -w "kalshi-elections %{http_code}\n" "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXBTCD&status=settled&limit=2"
+          curl -s -m 20 "https://api.elections.kalshi.com/trade-api/v2/historical/cutoff"; echo
+          curl -s -m 20 -o /dev/null -w "kalshi-external %{http_code}\n" "https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=KXBTCD&status=settled&limit=2"
+          curl -s -m 20 -o /dev/null -w "coinbase %{http_code}\n" "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60"
+          curl -s -m 20 -o /dev/null -w "arxiv %{http_code}\n" "https://export.arxiv.org/api/query?search_query=all:prediction%20market&max_results=2"
+          curl -s -m 20 -o /dev/null -w "hn %{http_code}\n" "https://hn.algolia.com/api/v1/search?query=prediction%20market"
+          curl -s -m 20 "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXBTCD&status=settled&limit=2" | head -c 3000
